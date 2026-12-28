@@ -8,19 +8,20 @@ using UnityEngine;
 public class MoveFeel
 {
     // Zıplama ve düşüş
-    public const float Gravity = -23f, FallMultiplier = 1.55f, ApexSpeed = 2.2f, ApexGravity = 0.6f, Terminal = -26f;
-    private const float Coyote = 0.13f, JumpBuffer = 0.14f;
+    public const float Gravity = -24f, FallMultiplier = 2.1f, Terminal = -32f;
+    private const float Coyote = 0.15f, JumpBuffer = 0.2f;
+    // Çıkılabilen basamak (m). CharacterController.stepOffset karakterin ölçeğiyle çarpılmaz, dünya ölçüsüdür.
+    private const float Step = 0.5f, AirStep = 0.3f;
     // Yatay hız değişimi (m/s²)
     private const float GroundAccel = 70f, GroundBrake = 85f, AirAccel = 26f, AirBrake = 9f;
 
     private readonly CharacterController cc;
     private readonly Transform t, model;
     private readonly int mask;
-    private readonly float step;
     private readonly Vector3 modelScale;
 
     private Vector3 planar, wish, slide, headPush;
-    private float lastGround = -9f, jumpPressed = -9f, noSnapUntil, squash, fallSpeed;
+    private float lastGround = -9f, jumpPressed = -9f, noSnapUntil, squash, resting;
     private bool sprintAir;
 
     public bool Grounded { get; private set; }
@@ -32,12 +33,10 @@ public class MoveFeel
         model = visual;
         if (model != null) modelScale = model.localScale;
         mask = ~LayerMask.GetMask("Player_Don", "Player_Sancho", "Ignore Raycast", "DeathZoneLayer", "AudioZone", otherWorld);
-        float s = t.lossyScale.y;
-        step = 0.45f / s;
         cc.radius = 0.42f / Mathf.Max(t.lossyScale.x, t.lossyScale.z);
         cc.slopeLimit = 52f;
         cc.minMoveDistance = 0f;
-        cc.stepOffset = Mathf.Min(step, cc.height * 0.9f);
+        cc.stepOffset = Step;
     }
 
     public LayerMask Mask => mask;
@@ -76,6 +75,8 @@ public class MoveFeel
             if (!g && cc.isGrounded) g = Physics.Raycast(Foot + Vector3.up * 0.3f, Vector3.down, out hit, 0.75f, mask, QueryTriggerInteraction.Ignore) || slide.sqrMagnitude < 0.01f;
             // Merdivenden inerken küre basamağın kenarına değer; ayağın altındaki basamağa bak
             if (!g && Grounded) g = StepBelow(out _);
+            // Düşmesi gerekirken düşmüyorsa bir şeyin üstündedir: havada asılı kalıp zıplayamama olmasın
+            if (!g && resting > 0.06f) g = true;
         }
         if (g) lastGround = Time.time;
         Grounded = g;
@@ -114,26 +115,18 @@ public class MoveFeel
         if (!Grounded)
         {
             float g = Gravity;
-            if (Mathf.Abs(velocity.y) < ApexSpeed) g *= ApexGravity;      // tepede kısa süzülme
-            else if (velocity.y < 0f) g *= FallMultiplier;
+            if (velocity.y < 0f) g *= FallMultiplier; // hızlı çık, daha hızlı in
             velocity.y = Mathf.Max(velocity.y + g * dt, Terminal);
-            fallSpeed = velocity.y;
         }
 
-        cc.stepOffset = Grounded ? Mathf.Min(step, cc.height * 0.9f) : 0.01f; // havadayken basamağa takılmasın
+        cc.stepOffset = Grounded ? Step : velocity.y < 0f ? AirStep : 0.01f; // düşerken kenarı kıl payı yakalasın, çıkarken takılmasın
         Vector3 start = t.position;
         slide = Vector3.zero;
         CollisionFlags flags = cc.Move((planar + headPush + velocity) * dt);
         headPush = Vector3.zero;
+        resting = velocity.y < -0.5f && t.position.y - start.y > velocity.y * dt * 0.2f ? resting + dt : 0f;
         if ((flags & CollisionFlags.Above) != 0 && velocity.y > 0f) velocity.y = 0f;
 
-        // Duvara sürtünürken hızı biriktirme
-        if ((flags & CollisionFlags.Sides) != 0)
-        {
-            Vector3 real = (t.position - start) / dt;
-            real.y = 0f;
-            if (real.magnitude < planar.magnitude) planar = Vector3.MoveTowards(planar, real, 60f * dt);
-        }
         // Çıkıntının ucunda asılı kalma: kenardan it
         if (!Grounded && slide.sqrMagnitude > 0.01f && velocity.y < 0f) cc.Move(slide * (3.5f * dt));
 

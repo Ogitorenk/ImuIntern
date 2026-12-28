@@ -638,8 +638,12 @@ public class SanchoMovement : MonoBehaviour, IDamageable
             }
         }
 
-        if (feel.WantsJump(isControlled && Input.GetButtonDown("Jump")) && isControlled && jumpCount < maxJumps && !isZiplining && !isHoldingBox && !isDrinking && !isRepairing && !isCrouchToggled && !isDodging && !isAttacking && !isAiming)
+        bool wantsJump = isControlled && feel.WantsJump(Input.GetButtonDown("Jump")) && jumpCount < maxJumps && !isDodging && !isZiplining && !isDrinking && currentHealth > 0;
+        // Zıplama; saldırıyı keser, eğilmeden kaldırır. Tuşa basınca tepki gelsin.
+        if (wantsJump && isCrouchToggled) isCrouchToggled = CeilingAbove();
+        if (wantsJump && !isCrouchToggled && !isHoldingBox && !isRepairing)
         {
+            if (isAttacking) { sanchoCombat.isAttacking = false; if (animator != null) animator.SetBool("isAttacking", false); }
             velocity = new Vector3(0f, MoveFeel.JumpSpeed(jumpHeight), 0f);
             jumpCount++;
             feel.Jumped();
@@ -724,6 +728,8 @@ public class SanchoMovement : MonoBehaviour, IDamageable
             AudioManager.Instance.StopLoopingSound();
         }
     }
+
+    private bool CeilingAbove() => Physics.SphereCast(transform.position, 0.3f, Vector3.up, out _, 0.9f, feel.Mask, QueryTriggerInteraction.Ignore);
 
     public void ExternalJump(float bounceHeight)
     {

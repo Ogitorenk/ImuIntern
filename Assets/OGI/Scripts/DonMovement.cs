@@ -820,8 +820,12 @@ public class DonMovement : MonoBehaviour, IDamageable
             }
         }
 
-        if (feel.WantsJump(isControlled && Input.GetButtonDown("Jump")) && isControlled && jumpCount < maxJumps && !isDashing && !isDodging && !isZiplining && !isDrinking && !isCrouchToggled && !isAttacking && !isBlocking && currentHealth > 0)
+        bool wantsJump = isControlled && feel.WantsJump(Input.GetButtonDown("Jump")) && jumpCount < maxJumps && !isDodging && !isZiplining && !isDrinking && currentHealth > 0;
+        // Zıplama; saldırıyı keser, eğilmeden kaldırır. Tuşa basınca tepki gelsin.
+        if (wantsJump && isCrouchToggled) isCrouchToggled = CeilingAbove();
+        if (wantsJump && !isCrouchToggled && !isDashing && !isBlocking)
         {
+            if (isAttacking) { donCombat.isAttacking = false; if (animator != null) animator.SetBool("isAttacking", false); }
             velocity = new Vector3(0f, MoveFeel.JumpSpeed(jumpHeight), 0f);
             jumpCount++;
             feel.Jumped();
@@ -1063,6 +1067,7 @@ public class DonMovement : MonoBehaviour, IDamageable
         jumpDir.y = 0.5f;
 
         velocity = jumpDir.normalized * Mathf.Sqrt(jumpHeight * -2f * gravity) * lanceJumpMultiplier;
+        velocity.y *= Mathf.Sqrt(MoveFeel.Gravity / gravity); // yeni yerçekiminde aynı yüksekliğe çıksın
         jumpCount = 1;
         feel.Jumped();
 
@@ -1322,6 +1327,8 @@ public class DonMovement : MonoBehaviour, IDamageable
 
         Debug.Log("⏳ Zaman normale döndü!");
     }
+
+    private bool CeilingAbove() => Physics.SphereCast(transform.position, 0.3f, Vector3.up, out _, 0.9f, feel.Mask, QueryTriggerInteraction.Ignore);
 
     public void ExternalJump(float bounceHeight)
     {
