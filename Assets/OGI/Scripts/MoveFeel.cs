@@ -53,7 +53,7 @@ public class MoveFeel
     /// <summary>Havada sprint hızı kesilmesin.</summary>
     public bool KeepSprint(bool sprinting)
     {
-        if (Grounded) sprintAir = sprinting;
+        if (Grounded || Flung) sprintAir = sprinting;
         return Grounded ? sprinting : sprintAir;
     }
 
