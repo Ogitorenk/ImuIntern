@@ -52,10 +52,15 @@ public class CheckpointManager : MonoBehaviour
         if (scene.name == "MainMenu" || editorTestModu) return;
 
         activeCheckpointScript = null;
+        placing = true;
 
         LoadDataFromDisk();
         ApplyDataToSceneObjects();
     }
+
+    // Oyuncu kayıtlı yerine konana kadar sahne başındaki bayrak kaydı ezmesin
+    private bool placing;
+    public bool Placing => placing;
 
     public void ApplyDataToSceneObjects()
     {
@@ -141,6 +146,9 @@ public class CheckpointManager : MonoBehaviour
         }
 
         UpdateAllUI();
+
+        yield return new WaitForFixedUpdate();
+        placing = false;
     }
 
     private void TeleportObject(GameObject obj, Vector3 targetPos)
@@ -173,7 +181,7 @@ public class CheckpointManager : MonoBehaviour
 
     public void UpdateCheckpoint(Vector3 newPos, Checkpoint newCheckpointScript)
     {
-        if (progressData == null || donData == null || sanchoData == null) return;
+        if (placing || progressData == null || donData == null || sanchoData == null) return;
 
         if (activeCheckpointScript != null && activeCheckpointScript != newCheckpointScript)
         {
