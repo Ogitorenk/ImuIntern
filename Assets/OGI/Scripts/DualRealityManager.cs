@@ -26,6 +26,10 @@ public class DualRealityManager : MonoBehaviour
     // ========================================================
 
     /// <summary>Kontrol edilen karakter. Düşmanlar her karede tag aramak yerine bunu kullanır.</summary>
+    // Kalede yedek (kapalı) Don ve Sancho da var; FindObjectOfType bazen onları buluyordu
+    public static DonMovement Don => Instance != null && Instance.donQuixote != null ? Instance.donQuixote.GetComponent<DonMovement>() : FindObjectOfType<DonMovement>(true);
+    public static SanchoMovement Sancho => Instance != null && Instance.sancho != null ? Instance.sancho.GetComponent<SanchoMovement>() : FindObjectOfType<SanchoMovement>(true);
+
     public static Transform ActivePlayer
     {
         get
@@ -259,13 +263,13 @@ public class DualRealityManager : MonoBehaviour
 
     public void ResetAllHealth()
     {
-        DonMovement don = FindObjectOfType<DonMovement>(true);
+        DonMovement don = Don;
         if (don != null)
         {
             don.currentHealth = don.maxHealth;
         }
 
-        SanchoMovement sanchoScript = FindObjectOfType<SanchoMovement>(true);
+        SanchoMovement sanchoScript = Sancho;
         if (sanchoScript != null)
         {
             sanchoScript.currentHealth = sanchoScript.maxHealth;
