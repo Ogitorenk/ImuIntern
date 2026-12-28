@@ -995,18 +995,17 @@ public class DonMovement : MonoBehaviour, IDamageable
         Vector3 targetPoint = LanceObj.AimPoint(Camera.main.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0)));
 
         Vector3 spawnPos = transform.position + Vector3.up * 1.5f + transform.forward * 0.5f;
-        GameObject newLance = Instantiate(lancePrefab, spawnPos, Quaternion.identity);
-        newLance.tag = "Lance";
-
         Vector3 flightDirection = (targetPoint - spawnPos).normalized;
-
-        newLance.transform.rotation = Quaternion.LookRotation(flightDirection) * Quaternion.Euler(lanceRotationOffset);
+        // Doğru açıyla doğsun: sonradan döndürünce ilk fizik adımında dik kalıp zemine çarpıyordu
+        GameObject newLance = Instantiate(lancePrefab, spawnPos, Quaternion.LookRotation(flightDirection) * Quaternion.Euler(lanceRotationOffset));
+        newLance.tag = "Lance";
 
         Rigidbody lanceRb = newLance.GetComponent<Rigidbody>();
         if (lanceRb != null)
         {
             lanceRb.velocity = flightDirection * throwForce;
             newLance.GetComponent<LanceObj>().Launch(flightDirection);
+            StartCoroutine(PassThrough(newLance.GetComponentsInChildren<Collider>(), 0.6f)); // Don'a sürtüp havada durmasın
         }
 
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySound(AudioManager.Instance.lanceThrowSound, spawnPos);
@@ -1051,9 +1050,10 @@ public class DonMovement : MonoBehaviour, IDamageable
 
     private IEnumerator PassThrough(Collider[] parts, float time)
     {
-        foreach (Collider c in parts) if (c != null) Physics.IgnoreCollision(controller, c, true);
+        Collider[] own = GetComponentsInChildren<Collider>(true); // gövde + kalkan
+        foreach (Collider c in parts) foreach (Collider o in own) Physics.IgnoreCollision(o, c, true);
         yield return new WaitForSeconds(time);
-        foreach (Collider c in parts) if (c != null) Physics.IgnoreCollision(controller, c, false);
+        foreach (Collider c in parts) foreach (Collider o in own) if (c != null && o != null) Physics.IgnoreCollision(o, c, false);
     }
 
     void DetachAndJump()
