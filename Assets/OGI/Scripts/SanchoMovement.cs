@@ -161,6 +161,8 @@ public class SanchoMovement : MonoBehaviour, IDamageable
         spawnPosition = transform.position;
         cam = Camera.main.transform;
         animator = GetComponentInChildren<Animator>();
+        // Adım olayını iletir; bazı sahnelerde eksikti ve ayak sesi hiç çalmıyordu
+        if (animator != null && animator.GetComponent<CharacterAudioBridge>() == null) animator.gameObject.AddComponent<CharacterAudioBridge>();
 
         // Savaş scriptini otomatik bul
         sanchoCombat = GetComponent<SanchoCombat>();

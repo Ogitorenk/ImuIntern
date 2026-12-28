@@ -251,7 +251,7 @@ public class SanchoCombat : MonoBehaviour
             RaycastHit hit;
             Vector3 targetPoint;
 
-            int layerMask = ~LayerMask.GetMask("Player", "Ignore Raycast");
+            int layerMask = ~LayerMask.GetMask("Player_Don", "Player_Sancho", "Ignore Raycast");
 
             if (Physics.Raycast(ray, out hit, 200f, layerMask))
             {

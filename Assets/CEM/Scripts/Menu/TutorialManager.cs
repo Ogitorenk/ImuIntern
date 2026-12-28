@@ -23,6 +23,9 @@ public class TutorialManager : MonoBehaviour
 
     public void ShowTutorial(string message, Sprite[] keySprites)
     {
+        // Mesajı ve tuşu olmayan tetikleyici ekrana boş kutu açıyordu
+        if (string.IsNullOrWhiteSpace(message) && (keySprites == null || keySprites.Length == 0)) return;
+
         tutorialText.text = message;
 
         // Önce tüm UI tuş resimlerini kapatıyoruz (temiz bir sayfa için)

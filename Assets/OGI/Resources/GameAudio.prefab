@@ -48,40 +48,40 @@ MonoBehaviour:
   sfxGroup: {fileID: 4475958968998563925, guid: 3af1aa59dec1b894792ffff6677721bb, type: 2}
   scenes:
   - scene: MainMenu
-    music: {fileID: 0}
+    music: {fileID: 8300000, guid: c5a94e296298ad44386afbf8ab4d5b75, type: 3}
     ambience: {fileID: 0}
   - scene: IntroScene
-    music: {fileID: 0}
+    music: {fileID: 8300000, guid: 021a5a0c70c1f57459463fb0c529c19e, type: 3}
     ambience: {fileID: 0}
   - scene: Castle_Entrance
-    music: {fileID: 0}
+    music: {fileID: 8300000, guid: 021a5a0c70c1f57459463fb0c529c19e, type: 3}
     ambience: {fileID: 8300000, guid: f350a0c13019576449feed3c643ca5aa, type: 3}
   - scene: Left_Section2
-    music: {fileID: 0}
+    music: {fileID: 8300000, guid: 021a5a0c70c1f57459463fb0c529c19e, type: 3}
     ambience: {fileID: 8300000, guid: f350a0c13019576449feed3c643ca5aa, type: 3}
   - scene: LeverPuzzle
-    music: {fileID: 0}
+    music: {fileID: 8300000, guid: 88b4ba5507886144982709092b20e43c, type: 3}
     ambience: {fileID: 8300000, guid: f350a0c13019576449feed3c643ca5aa, type: 3}
   - scene: Right_Section
-    music: {fileID: 0}
+    music: {fileID: 8300000, guid: 021a5a0c70c1f57459463fb0c529c19e, type: 3}
     ambience: {fileID: 8300000, guid: e9d14cf015fdca94187384a007ad6ca5, type: 3}
   - scene: Up_Forest
-    music: {fileID: 0}
+    music: {fileID: 8300000, guid: c235ec5a849ca1c42b6c6472dbd96b0e, type: 3}
     ambience: {fileID: 8300000, guid: e9d14cf015fdca94187384a007ad6ca5, type: 3}
   - scene: Maze_Small_New
-    music: {fileID: 0}
+    music: {fileID: 8300000, guid: 88b4ba5507886144982709092b20e43c, type: 3}
     ambience: {fileID: 8300000, guid: e9d14cf015fdca94187384a007ad6ca5, type: 3}
   - scene: Pit
-    music: {fileID: 0}
+    music: {fileID: 8300000, guid: 88b4ba5507886144982709092b20e43c, type: 3}
     ambience: {fileID: 8300000, guid: f350a0c13019576449feed3c643ca5aa, type: 3}
   - scene: Throne_Room
-    music: {fileID: 0}
+    music: {fileID: 8300000, guid: 88b4ba5507886144982709092b20e43c, type: 3}
     ambience: {fileID: 8300000, guid: f350a0c13019576449feed3c643ca5aa, type: 3}
   - scene: EndingScene
-    music: {fileID: 0}
+    music: {fileID: 8300000, guid: c5a94e296298ad44386afbf8ab4d5b75, type: 3}
     ambience: {fileID: 0}
   - scene: Credits_Scene
-    music: {fileID: 0}
+    music: {fileID: 8300000, guid: c5a94e296298ad44386afbf8ab4d5b75, type: 3}
     ambience: {fileID: 0}
   musicVolume: 0.4
   ambienceVolume: 0.35

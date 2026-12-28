@@ -211,6 +211,8 @@ public class DonMovement : MonoBehaviour, IDamageable
         Cursor.lockState = CursorLockMode.Locked;
 
         animator = GetComponentInChildren<Animator>();
+        // Adım olayını iletir; bazı sahnelerde eksikti ve ayak sesi hiç çalmıyordu
+        if (animator != null && animator.GetComponent<CharacterAudioBridge>() == null) animator.gameObject.AddComponent<CharacterAudioBridge>();
         donCombat = GetComponent<DonCombat>();
 
         currentHealth = maxHealth;
@@ -970,7 +972,7 @@ public class DonMovement : MonoBehaviour, IDamageable
         RaycastHit hit;
         Vector3 targetPoint;
 
-        int layerMask = ~LayerMask.GetMask("Player", "Ignore Raycast");
+        int layerMask = ~LayerMask.GetMask("Player_Don", "Player_Sancho", "Ignore Raycast");
 
         if (Physics.Raycast(ray, out hit, 300f, layerMask))
         {

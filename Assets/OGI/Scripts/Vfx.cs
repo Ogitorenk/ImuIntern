@@ -98,14 +98,14 @@ public static class Vfx
         g.transform.position = p;
         Light l = g.AddComponent<Light>();
         l.color = new Color(1f, 0.82f, 0.4f);
-        l.range = 14f;
-        l.intensity = 2.2f;
+        l.range = 9f;
+        l.intensity = 1.1f;
         l.transform.position = p + Vector3.up * 3f;
         LineRenderer line = g.AddComponent<LineRenderer>();
         line.sharedMaterial = Soft;
-        line.startWidth = line.endWidth = 2.4f;
+        line.startWidth = line.endWidth = 1.6f;
         line.SetPositions(new[] { p, p + Vector3.up * 14f });
-        line.startColor = new Color(1f, 0.85f, 0.45f, 0.55f);
+        line.startColor = new Color(1f, 0.85f, 0.45f, 0.22f);
         line.endColor = new Color(1f, 0.85f, 0.45f, 0f);
         line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
     }

@@ -293,7 +293,7 @@ public class EnemyMelee : MonoBehaviour, IDamageable
         }
     }
 
-    private string SoundId => visuals != null && !visuals.IsDonReality ? "Skeleton" : "Bandit";
+    private string SoundId => visuals != null && visuals.IsDonReality ? "Skeleton" : "Bandit";
 
     private void Die()
     {
