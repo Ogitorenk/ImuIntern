@@ -655,7 +655,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
             if (animator != null) animator.SetTrigger("Jump");
         }
 
-        if (isControlled && Input.GetButtonUp("Jump") && velocity.y > 0f && !isZiplining)
+        if (isControlled && Input.GetButtonUp("Jump") && velocity.y > 0f && !feel.Flung && !isZiplining)
         {
             velocity.y *= jumpCutMultiplier;
         }
@@ -735,9 +735,8 @@ public class SanchoMovement : MonoBehaviour, IDamageable
 
     public void ExternalJump(float bounceHeight)
     {
-        velocity.y = MoveFeel.JumpSpeed(bounceHeight);
+        velocity.y = feel.Fling(bounceHeight);
         jumpCount = 1;
-        if (feel != null) feel.Jumped();
 
         // --- SES ENTEGRASYONU (SANCHO ZIPLAMA SESİNE BAĞLANDI) ---
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySound(AudioManager.Instance.sanchoJumpSound, transform.position);

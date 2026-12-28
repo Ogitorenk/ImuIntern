@@ -8,7 +8,7 @@ using UnityEngine;
 public class MoveFeel
 {
     // Zıplama ve düşüş
-    public const float Gravity = -24f, FallMultiplier = 2.1f, Terminal = -32f;
+    public const float Gravity = -24f, FallMultiplier = 2.1f, Terminal = -32f, FlingGravity = -19.62f;
     private const float Coyote = 0.15f, JumpBuffer = 0.2f;
     // Çıkılabilen basamak (m). CharacterController.stepOffset karakterin ölçeğiyle çarpılmaz, dünya ölçüsüdür.
     private const float Step = 0.5f, AirStep = 0.3f;
@@ -25,6 +25,8 @@ public class MoveFeel
     private bool sprintAir;
 
     public bool Grounded { get; private set; }
+    /// <summary>Mantar veya mızraktan fırladı: yere değene kadar eski uzun uçuş, bölüm mesafeleri ona göre.</summary>
+    public bool Flung { get; private set; }
 
     public MoveFeel(CharacterController controller, Transform visual, string otherWorld)
     {
@@ -78,7 +80,7 @@ public class MoveFeel
             // Düşmesi gerekirken düşmüyorsa bir şeyin üstündedir: havada asılı kalıp zıplayamama olmasın
             if (!g && resting > 0.06f) g = true;
         }
-        if (g) lastGround = Time.time;
+        if (g) { lastGround = Time.time; Flung = false; }
         Grounded = g;
         return g;
     }
@@ -94,10 +96,13 @@ public class MoveFeel
     public void Jumped()
     {
         jumpPressed = lastGround = -9f;
+        Flung = false;
         noSnapUntil = Time.time + 0.12f;
         Grounded = false;
         squash = -0.12f;
     }
+
+    public float Fling(float height) { Jumped(); Flung = true; return Mathf.Sqrt(2f * height * -FlingGravity); }
 
     public static float JumpSpeed(float height) => Mathf.Sqrt(2f * height * -Gravity);
 
@@ -114,8 +119,8 @@ public class MoveFeel
 
         if (!Grounded)
         {
-            float g = Gravity;
-            if (velocity.y < 0f) g *= FallMultiplier; // hızlı çık, daha hızlı in
+            float g = Flung ? FlingGravity : Gravity;
+            if (velocity.y < 0f) g *= Flung ? 1.6f : FallMultiplier; // hızlı çık, daha hızlı in
             velocity.y = Mathf.Max(velocity.y + g * dt, Terminal);
         }
 

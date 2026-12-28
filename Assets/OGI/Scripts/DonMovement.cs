@@ -837,7 +837,7 @@ public class DonMovement : MonoBehaviour, IDamageable
             if (animator != null) animator.SetTrigger("Jump");
         }
 
-        if (isControlled && Input.GetButtonUp("Jump") && velocity.y > 0f && !isZiplining && currentHealth > 0)
+        if (isControlled && Input.GetButtonUp("Jump") && velocity.y > 0f && !feel.Flung && !isZiplining && currentHealth > 0)
         {
             velocity.y *= jumpCutMultiplier;
         }
@@ -1079,9 +1079,8 @@ public class DonMovement : MonoBehaviour, IDamageable
         jumpDir.y = 0.5f;
 
         velocity = jumpDir.normalized * Mathf.Sqrt(jumpHeight * -2f * gravity) * lanceJumpMultiplier;
-        velocity.y *= Mathf.Sqrt(MoveFeel.Gravity / gravity); // yeni yerçekiminde aynı yüksekliğe çıksın
         jumpCount = 1;
-        feel.Jumped();
+        feel.Fling(0f);
 
         // --- SES ENTEGRASYONU (DON ZIPLAMA SESİNE BAĞLANDI) ---
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySound(AudioManager.Instance.donJumpSound, transform.position);
@@ -1346,9 +1345,8 @@ public class DonMovement : MonoBehaviour, IDamageable
 
     public void ExternalJump(float bounceHeight)
     {
-        velocity.y = MoveFeel.JumpSpeed(bounceHeight);
+        velocity.y = feel.Fling(bounceHeight);
         jumpCount = 1;
-        if (feel != null) feel.Jumped();
 
         // --- SES ENTEGRASYONU (DON ZIPLAMA SESİNE BAĞLANDI) ---
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySound(AudioManager.Instance.donJumpSound, transform.position);
