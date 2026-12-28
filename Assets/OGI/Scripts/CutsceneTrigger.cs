@@ -108,6 +108,9 @@ public class CutsceneTrigger : MonoBehaviour
 
     private void StartCutscene()
     {
+        // Sinematiği boş tetik (taht odası) oyuncuyu sonsuza kadar kilitliyordu
+        if (cutsceneDirector == null) return;
+
         // --- YENİ EKLENDİ: Sinematik boyunca TAB ile karakter değiştirmeyi kilitle ---
         if (DualRealityManager.Instance != null)
         {
