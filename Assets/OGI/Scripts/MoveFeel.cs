@@ -74,6 +74,8 @@ public class MoveFeel
                 return Grounded = false;
             }
             if (!g && cc.isGrounded) g = Physics.Raycast(Foot + Vector3.up * 0.3f, Vector3.down, out hit, 0.75f, mask, QueryTriggerInteraction.Ignore) || slide.sqrMagnitude < 0.01f;
+            // Merdivenden inerken küre basamağın kenarına değer; ayağın altındaki basamağa bak
+            if (!g && Grounded) g = StepBelow(out _);
         }
         if (g) lastGround = Time.time;
         Grounded = g;
@@ -141,7 +143,16 @@ public class MoveFeel
             float r = Radius * 0.8f;
             if (Physics.SphereCast(Foot + Vector3.up * (r + 0.1f), r, Vector3.down, out RaycastHit hit, 0.7f, mask, QueryTriggerInteraction.Ignore) && hit.normal.y > 0.55f)
                 cc.Move(Vector3.down * Mathf.Max(0f, hit.distance - 0.1f + 0.02f));
+            else if (StepBelow(out float drop))
+                cc.Move(Vector3.down * Mathf.Min(drop, 6f * dt)); // kenardan yumuşak in
         }
+    }
+
+    private bool StepBelow(out float drop)
+    {
+        bool found = Physics.Raycast(Foot + Vector3.up * 0.3f, Vector3.down, out RaycastHit hit, 0.95f, mask, QueryTriggerInteraction.Ignore) && hit.normal.y > 0.55f;
+        drop = found ? Mathf.Max(0f, hit.distance - 0.3f) : 0f;
+        return found;
     }
 
     public void OnHit(ControllerColliderHit hit)

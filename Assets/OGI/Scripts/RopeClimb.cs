@@ -57,8 +57,8 @@ public class RopeClimb : MonoBehaviour
         low.phase = Mathf.PI;
 
         Vector3 side = Vector3.Cross(Vector3.up, forward).normalized;
-        Vector3 at = new Vector3(ropeTop.x, 0f, ropeTop.z) - forward * 0.38f;
-        float gap = 2.5f, step = 0f;
+        Vector3 at = new Vector3(ropeTop.x, 0f, ropeTop.z) - forward * 0.62f;
+        float gap = 2.85f, step = 0f;
         for (float t = 0f; t < seconds; t += Time.deltaTime)
         {
             float k = t / seconds;
@@ -70,7 +70,7 @@ public class RopeClimb : MonoBehaviour
             low.Place(at + side * sway * 1.5f + Vector3.up * y, forward);
             Vector3 mid = at + Vector3.up * (y + gap * 0.5f + 0.4f);
             // Yandan bak: eller ve ayaklar görünsün
-            cam.fieldOfView = 46f;
+            cam.fieldOfView = 58f;
             cam.transform.position = mid + side * Mathf.Lerp(7.6f, 6.4f, k) - forward * Mathf.Lerp(2.2f, 5.2f, k) + Vector3.up * Mathf.Lerp(-1.6f, 1.6f, k);
             cam.transform.LookAt(mid + Vector3.up * 0.5f);
             if ((step -= Time.deltaTime) <= 0f) { step = Mathf.PI / ClimbPose.Speed; GameAudio.Play("enemy_step", mid, 0.5f, Random.Range(0.75f, 0.95f)); }
@@ -107,7 +107,7 @@ public class RopeClimb : MonoBehaviour
     private static IEnumerator Hop(ClimbPose p, Vector3 to, Vector3 forward, float seconds)
     {
         Vector3 from = p.transform.position;
-        to -= p.offset;
+        to += Quaternion.LookRotation(forward) * p.offset;
         for (float k = 0f; k < 1f; k += Time.deltaTime / seconds)
         {
             p.transform.position = Vector3.Lerp(from, to, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 1.1f;
@@ -116,7 +116,7 @@ public class RopeClimb : MonoBehaviour
         }
         p.transform.position = to;
         p.Stand();
-        Vfx.Dust(to + p.offset, 0.4f, 7);
+        Vfx.Dust(to - p.offset, 0.4f, 7);
         GameAudio.Play("enemy_step", to, 0.8f, 0.8f);
     }
 
@@ -136,8 +136,9 @@ public class RopeClimb : MonoBehaviour
         g.transform.localScale = source.transform.lossyScale;
         g.SetActive(true);
         ClimbPose p = g.AddComponent<ClimbPose>();
-        // Modelin kökü ayakta değilse farkı hesapla
-        p.offset = Vector3.zero;
+        // Modelin karaktere göre duruşu (ayak = karakter merkezi - 1)
+        p.turn = source.transform.localRotation;
+        p.offset = Vector3.up + Vector3.Scale(source.transform.localPosition, source.transform.parent.lossyScale);
         return p;
     }
 

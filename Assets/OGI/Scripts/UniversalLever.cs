@@ -21,7 +21,6 @@ public class UniversalLever : MonoBehaviour
     public Vector3 pulledRotation = new Vector3(0, 0, -45f); // Z ekseninde -45
 
     private bool isPulled = false;
-    private bool playerInRange = false;
     private Quaternion originalRotation;
     private bool isAnimating = false; // Animasyon oynarken spamlamayı engellemek için
 
@@ -40,8 +39,8 @@ public class UniversalLever : MonoBehaviour
         if (Input.GetKeyDown(interactionKey))
         {
             // F'ye basıldıktan sonra oyuncu menzildeyse ve animasyon kilitli değilse çalıştır kanka:
-            bool sanchoHere = playerInRange && sancho != null && sancho.isActiveAndEnabled && sancho.isControlled;
-            if (!sanchoHere && don != null && don.isActiveAndEnabled && don.isControlled && HUDManager.Instance != null)
+            bool sanchoHere = Time.time - sanchoTime < 0.15f && sancho != null && sancho.isActiveAndEnabled && sancho.isControlled;
+            if (!sanchoHere && Time.time - donTime < 0.15f && don != null && don.isActiveAndEnabled && don.isControlled && HUDManager.Instance != null)
                 HUDManager.Instance.ShowWarning("Only Sancho can pull levers!");
             if (sanchoHere && !isAnimating)
             {
@@ -150,17 +149,14 @@ public class UniversalLever : MonoBehaviour
     private SanchoMovement sancho;
     private DonMovement don;
 
-    private void OnTriggerEnter(Collider other)
+    private float sanchoTime = -1f, donTime = -1f;
+
+    // Enter/Exit yerine Stay: silah gibi ek collider'lar çıkınca menzil yanlışlıkla sıfırlanıyordu
+    private void OnTriggerStay(Collider other)
     {
         SanchoMovement s = other.GetComponentInParent<SanchoMovement>();
+        if (s != null) { sancho = s; sanchoTime = Time.time; return; }
         DonMovement d = other.GetComponentInParent<DonMovement>();
-        if (s != null) { sancho = s; playerInRange = true; }
-        if (d != null) don = d;
-    }
-
-    private void OnTriggerExit(Collider other)
-    {
-        if (other.GetComponentInParent<SanchoMovement>() != null) { sancho = null; playerInRange = false; }
-        if (other.GetComponentInParent<DonMovement>() != null) don = null;
+        if (d != null) { don = d; donTime = Time.time; }
     }
 }

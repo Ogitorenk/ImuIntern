@@ -1,23 +1,27 @@
 using UnityEngine;
 
-/// <summary>Zipline duruşunun üstüne el-el, ayak-ayak tırmanma hareketi ekler.</summary>
+/// <summary>Dik duruşun üstüne el-el, ayak-ayak tırmanma hareketi ekler.</summary>
 public class ClimbPose : MonoBehaviour
 {
     public const float Speed = 7f;
     public float phase, weight = 1f;
     public Vector3 offset;
+    public Quaternion turn = Quaternion.identity;
 
     private Animator anim;
     private Transform armL, armR, foreL, foreR, thighL, thighR, shinL, shinR;
     private bool standing;
+    private Vector3 right => (transform.rotation * Quaternion.Inverse(turn)) * Vector3.right;
 
     void Awake()
     {
         anim = GetComponent<Animator>();
         anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         anim.applyRootMotion = false;
-        anim.SetBool("isGrounded", false);
-        anim.SetBool("isZiplining", true);
+        anim.SetBool("isGrounded", true);
+        anim.SetBool("isNearGround", true);
+        anim.SetFloat("Speed", 0f);
+        anim.Play("Locomotion", 0, 0f);
         foreach (Transform t in GetComponentsInChildren<Transform>(true))
             switch (t.name)
             {
@@ -32,27 +36,22 @@ public class ClimbPose : MonoBehaviour
             }
     }
 
-    public void Place(Vector3 feet, Vector3 forward) => transform.SetPositionAndRotation(feet - offset, Quaternion.LookRotation(forward));
+    public void Place(Vector3 feet, Vector3 forward) => transform.SetPositionAndRotation(feet + Quaternion.LookRotation(forward) * offset, Quaternion.LookRotation(forward) * turn);
 
     public void Stand()
     {
         standing = true;
-        anim.SetBool("isZiplining", false);
-        anim.SetBool("isGrounded", true);
-        anim.SetBool("isNearGround", true);
-        anim.SetFloat("Speed", 0f);
-        anim.Play("Locomotion", 0, 0f);
     }
 
     void LateUpdate()
     {
         if (standing) return;
         float s = Mathf.Sin(Time.time * Speed + phase);
-        Vector3 x = transform.right;
-        Bend(armL, x, 26f * s); Bend(armR, x, -26f * s);
-        Bend(foreL, x, -14f + 14f * s); Bend(foreR, x, -14f - 14f * s);
-        Bend(thighL, x, -42f - 26f * s); Bend(thighR, x, -42f + 26f * s);
-        Bend(shinL, x, 62f + 22f * s); Bend(shinR, x, 62f - 22f * s);
+        Vector3 x = right;
+        Bend(armL, x, -138f + 27f * s); Bend(armR, x, -138f - 27f * s); // kollar yukarıda, sırayla uzanır
+        Bend(foreL, x, -22f - 20f * s); Bend(foreR, x, -22f + 20f * s);
+        Bend(thighL, x, -46f - 24f * s); Bend(thighR, x, -46f + 24f * s);
+        Bend(shinL, x, 66f + 22f * s); Bend(shinR, x, 66f - 22f * s);
     }
 
     private void Bend(Transform t, Vector3 axis, float degrees)
