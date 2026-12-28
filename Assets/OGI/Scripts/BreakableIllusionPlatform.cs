@@ -58,6 +58,7 @@ public class BreakableIllusionPlatform : MonoBehaviour
         // Don platforma deðdiðinde ve platform henüz kýrýlma sürecine girmemiþse
         if (other.CompareTag("Player") && currentlyDonActive && !isBroken && !isBreaking)
         {
+            GameAudio.Play("platform_crack", transform.position, 0.7f);
             isBreaking = true; // Süreci baþlat, artýk durdurulamaz!
         }
     }
@@ -89,6 +90,8 @@ public class BreakableIllusionPlatform : MonoBehaviour
 
     void BreakPlatform()
     {
+        GameAudio.Play("platform_break", transform.position, 0.8f);
+        Vfx.Dust(transform.position, 1f, 12);
         isBroken = true;
         isBreaking = false; // Kýrýlma süreci tamamlandý
 

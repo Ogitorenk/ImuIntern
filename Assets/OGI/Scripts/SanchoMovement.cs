@@ -461,6 +461,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
         {
             // --- SES ENTEGRASYONU ---
             if (AudioManager.Instance != null) AudioManager.Instance.PlaySound(AudioManager.Instance.landSound, transform.position);
+            Vfx.Dust(groundCheck.position, 0.4f, 7);
 
             if (animator != null) animator.SetTrigger("Land");
             landStunTimer = landStunDuration;

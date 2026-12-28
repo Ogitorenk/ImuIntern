@@ -20,6 +20,11 @@ public class AudioManager : MonoBehaviour
 
     public static void PlayEnemy(string id, EnemySoundEvent e, Vector3 position)
     {
+        // Görsel tepki de buradan: bütün düşmanlar tek yerden geçiyor
+        Vector3 chest = position + Vector3.up;
+        if (e == EnemySoundEvent.Hurt) { Vfx.Hit(chest); GameAudio.Play("hit", chest, 0.7f); }
+        else if (e == EnemySoundEvent.Death) { Vfx.Poof(chest); GameAudio.Play("poof", chest, 0.7f); }
+
         if (Instance == null) return;
         foreach (EnemySoundSet s in Instance.enemySounds)
         {
@@ -122,6 +127,7 @@ public class AudioManager : MonoBehaviour
         if (Instance == null)
         {
             Instance = this;
+            transform.SetParent(null); // DontDestroyOnLoad yalnız kök objede çalışır
             DontDestroyOnLoad(gameObject);
 
             loopAudioSource = gameObject.AddComponent<AudioSource>();

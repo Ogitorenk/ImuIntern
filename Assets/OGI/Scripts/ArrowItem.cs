@@ -52,6 +52,7 @@ public class ArrowItem : MonoBehaviour
                 if (isPickedUp)
                 {
                     Debug.Log($"🎯 Kutudan şansına {randomArrowAmount} adet ok çıktı ve başarıyla toplandı!");
+                    GameAudio.PlayUI("pickup", 0.5f);
                     Destroy(gameObject);
                 }
             }

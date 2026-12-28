@@ -135,12 +135,12 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 8061fdd3e2c50dd09954248cbf3efcb3, type: 3}
   - {fileID: 8300000, guid: b7414d9ac9ccaad4b0c3726234d44ea5, type: 3}
   footstepVolume: 0.3
-  donJumpSound: {fileID: 8300000, guid: 4047b228bf49b374d82f8a0ec7542b38, type: 3}
-  donJumpVolume: 0.05
-  sanchoJumpSound: {fileID: 8300000, guid: 58a7fbfac18b15e4bbee03c32b78ad96, type: 3}
-  sanchoJumpVolume: 0.05
-  landSound: {fileID: 8300000, guid: becce2ac58acf934d9b4bfdf53e4ac7c, type: 3}
-  landVolume: 0.65
+  donJumpSound: {fileID: 8300000, guid: ae9b5b3472db17a42810429c96619b4c, type: 3}
+  donJumpVolume: 0.35
+  sanchoJumpSound: {fileID: 8300000, guid: ae9b5b3472db17a42810429c96619b4c, type: 3}
+  sanchoJumpVolume: 0.35
+  landSound: {fileID: 8300000, guid: 03df4b9cf57ee704e9f26bfa4f56b2aa, type: 3}
+  landVolume: 0.5
   boxPushSound: {fileID: 8300000, guid: a4ec9f4145a54ea4b86b261d3b4d1643, type: 3}
   boxPushVolume: 0.06
   leverSound: {fileID: 8300000, guid: b38d71afcbd1a614c9070ae080c7c403, type: 3}
@@ -153,20 +153,20 @@ MonoBehaviour:
   donDamageVolume: 0.3
   sanchoDamageSound: {fileID: 8300000, guid: 7791ed07c9418db438334c20432702b8, type: 3}
   sanchoDamageVolume: 1
-  shieldBlockSound: {fileID: 8300000, guid: 98b94813a4e24fe42a8654927c358432, type: 3}
-  shieldBlockVolume: 1
-  dodgeSound: {fileID: 8300000, guid: 61a831a1c4fc9e44196b9d3b151abb77, type: 3}
-  dodgeVolume: 0.8
-  donMeleeSound: {fileID: 8300000, guid: 7068c25e1a891f6478d8d016185b8154, type: 3}
-  donMeleeVolume: 1
-  sanchoMeleeSound: {fileID: 8300000, guid: f71171dd4979e674594fc4549a4abe7b, type: 3}
-  sanchoMeleeVolume: 1
-  lanceThrowSound: {fileID: 8300000, guid: 31e3ab056b9407748acddfdcd01dca45, type: 3}
-  lanceThrowVolume: 1
-  arrowShootSound: {fileID: 8300000, guid: db6820ddf1a27684da61e931d301015d, type: 3}
-  arrowShootVolume: 1
-  drinkPotionSound: {fileID: 8300000, guid: 5a57866149b3a414ab14a9e380e86d3c, type: 3}
-  drinkPotionVolume: 1
+  shieldBlockSound: {fileID: 8300000, guid: 8c1c1853c4639a74c894553b084eab18, type: 3}
+  shieldBlockVolume: 0.55
+  dodgeSound: {fileID: 8300000, guid: 53ecdd42ca9b3a64cabe77c876be09c9, type: 3}
+  dodgeVolume: 0.5
+  donMeleeSound: {fileID: 8300000, guid: 56f4e911dfb20fd43ae426f2514a9441, type: 3}
+  donMeleeVolume: 0.7
+  sanchoMeleeSound: {fileID: 8300000, guid: 759a3823b3dcb184a8766bd5676335b2, type: 3}
+  sanchoMeleeVolume: 0.7
+  lanceThrowSound: {fileID: 8300000, guid: ec40bfd5a41593140b6cbd489e4ddad6, type: 3}
+  lanceThrowVolume: 0.8
+  arrowShootSound: {fileID: 8300000, guid: 58593d15151faff4aa96341ac92a669e, type: 3}
+  arrowShootVolume: 0.7
+  drinkPotionSound: {fileID: 8300000, guid: 797ebb9a32b9ecb4b95006d57cf7c9cd, type: 3}
+  drinkPotionVolume: 0.7
   donDeathSound: {fileID: 8300000, guid: affa922b39943a145a107c06da67555e, type: 3}
   donDeathVolume: 1
   sanchoDeathSound: {fileID: 8300000, guid: 25f6c770b6054a044976a3d948e052db, type: 3}

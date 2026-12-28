@@ -53,6 +53,7 @@ public class SwingingLog : MonoBehaviour
 
     public void ReleaseLog()
     {
+        if (!isTriggered) GameAudio.Play("door", transform.position, 0.9f);
         isTriggered = true;
     }
 

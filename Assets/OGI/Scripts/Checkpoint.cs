@@ -40,6 +40,8 @@ public class Checkpoint : MonoBehaviour
     public void ActivateCheckpoint()
     {
         isActivated = true;
+        GameAudio.PlayUI("checkpoint", 0.6f);
+        Vfx.Sparkle(transform.position + Vector3.up * 2f, new Color(0.5f, 1f, 0.6f));
 
         // --- YENİ SPAWN HESAPLAMA MANTIĞI ---
         // transform.forward -> Objelerin mavi okudur (önü). Objeyi sahnede döndürsen bile hep önüne göre hesaplar.

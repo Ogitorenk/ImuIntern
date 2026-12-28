@@ -32,6 +32,8 @@ public class PotionPickup : MonoBehaviour
         {
             don.healthPotionCount++;
             Debug.Log("<color=green>?? Don Kiþot Can Ýksiri Aldý! Toplam: " + don.healthPotionCount + "</color>");
+            GameAudio.PlayUI("pickup", 0.6f);
+            Vfx.Sparkle(transform.position, new Color(1f, 0.35f, 0.4f));
             Destroy(gameObject);
             return;
         }
@@ -42,6 +44,8 @@ public class PotionPickup : MonoBehaviour
         {
             sancho.healthPotionCount++;
             Debug.Log("<color=green>?? Sancho Can Ýksiri Aldý! Toplam: " + sancho.healthPotionCount + "</color>");
+            GameAudio.PlayUI("pickup", 0.6f);
+            Vfx.Sparkle(transform.position, new Color(1f, 0.35f, 0.4f));
             Destroy(gameObject);
             return;
         }

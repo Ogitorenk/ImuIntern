@@ -65,6 +65,7 @@ public class BreakablePlatform : MonoBehaviour
             // Eğer "OnlyDon" seçiliyse sadece Don aktifken tetiklenir
             if (accessibility == PlatformAccessibility.Both || (accessibility == PlatformAccessibility.OnlyDon && currentlyDonActive))
             {
+                GameAudio.Play("platform_crack", transform.position, 0.7f);
                 isBreaking = true; 
             }
         }
@@ -109,6 +110,8 @@ public class BreakablePlatform : MonoBehaviour
 
     void BreakPlatform()
     {
+        GameAudio.Play("platform_break", transform.position, 0.8f);
+        Vfx.Dust(transform.position, 1f, 12);
         isBroken = true;
         isBreaking = false; 
 

@@ -66,6 +66,7 @@ public class Arrow : MonoBehaviour
         if (other.gameObject.layer == LayerMask.NameToLayer("Ground") || other.CompareTag("Ground") || other.gameObject.CompareTag("Wall"))
         {
             hasHit = true;
+            GameAudio.Play("arrow_hit", transform.position, 0.6f);
             if (rb != null)
             {
                 rb.velocity = Vector3.zero;

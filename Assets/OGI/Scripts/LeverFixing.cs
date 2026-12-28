@@ -147,6 +147,7 @@ public class LeverFixing : MonoBehaviour
                 promptText.gameObject.SetActive(true);
                 
                 promptText.text = textGood;
+                GameAudio.PlayUI("good", 0.5f);
                 // RENKLENDİRME KALDIRILDI (Eski satır: promptText.color = Color.green;)
                 isWaitingForKey = false;
             }
@@ -187,6 +188,7 @@ public class LeverFixing : MonoBehaviour
         promptText.gameObject.SetActive(true);
 
         promptText.text = textFixed;
+        GameAudio.PlayUI("checkpoint", 0.5f);
         // RENKLENDİRME KALDIRILDI (Eski satır: promptText.color = Color.green;)
 
         if (smokeParticles != null)

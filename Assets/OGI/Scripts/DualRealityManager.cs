@@ -149,6 +149,7 @@ public class DualRealityManager : MonoBehaviour
         }
 
         SwitchCharacter(toDon);
+        GameAudio.PlayUI("switch_world", 0.45f);
 
         yield return new WaitForSeconds(holdDuration);
 

@@ -32,6 +32,8 @@ public class SharedBreakableObject : MonoBehaviour
     {
         if (isBroken) return;
         isBroken = true;
+        GameAudio.Play("crate_break", transform.position, 0.8f);
+        Vfx.Burst(transform.position + Vector3.up * 0.5f, new Color(0.55f, 0.36f, 0.2f), 14, 0.28f, 5f, 0.7f, 2f, true, 0.4f);
 
         // 1. Modeli ve çarpýþmayý kapat
         if (visualModel != null) visualModel.SetActive(false);

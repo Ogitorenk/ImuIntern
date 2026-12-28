@@ -64,6 +64,7 @@ public class TriggeredSpike : MonoBehaviour
         yield return new WaitForSeconds(delayBeforeSpike);
 
         // Diken fýrlar!
+        GameAudio.Play("spike", transform.position, 0.7f);
         isUp = true;
 
         // Havada bekleme süresi

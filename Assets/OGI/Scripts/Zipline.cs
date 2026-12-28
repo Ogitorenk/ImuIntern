@@ -77,6 +77,7 @@ public class ZiplinePrefab : MonoBehaviour
     {
         isZipping = true;
         isAnyPlayerZiplining = true;
+        GameAudio.Play("zipline", startPoint.position, 0.7f);
 
         CharacterController cc = currentPlayer.GetComponent<CharacterController>();
         DonMovement don = currentPlayer.GetComponent<DonMovement>();

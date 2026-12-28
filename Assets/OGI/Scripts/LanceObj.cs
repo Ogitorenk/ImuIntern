@@ -99,6 +99,7 @@ public class LanceObj : MonoBehaviour
         // --- KUSURSUZ SAPLANMA ---
         Debug.Log("✅ AÇI UYGUN! Mızrak saplanıyor.");
         isStuck = true;
+        GameAudio.Play("arrow_hit", transform.position, 0.8f, 0.8f);
 
         // ==============================================================================
         // === FİZİKSEL ARTIK TEMİZLEME DUVARI: Saçmalamayı engelleyen asıl kısım burası kanka ===
