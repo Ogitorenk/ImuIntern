@@ -100,6 +100,7 @@ public class DialogueManager : MonoBehaviour
             HideAllPanels();
             activeText.text = "";
             activePanel.SetActive(true);
+            Voice.Say(line.speaker, Clean(line.text));
 
             foreach (char letter in Clean(line.text).ToCharArray())
             {
@@ -107,7 +108,8 @@ public class DialogueManager : MonoBehaviour
                 yield return new WaitForSeconds(typingSpeed);
             }
 
-            yield return new WaitForSeconds(delayBetweenLines);
+            // Sözü bitmeden sıradakine geçme
+            yield return new WaitForSeconds(Mathf.Max(delayBetweenLines, Voice.Remaining + 0.2f));
         }
 
         HideAllPanels();
@@ -124,6 +126,7 @@ public class DialogueManager : MonoBehaviour
             HideAllPanels();
             activeText.text = "";
             activePanel.SetActive(true);
+            Voice.Say(line.speaker, Clean(line.text));
 
             isTyping = true;
             skipTyping = false;
@@ -146,6 +149,7 @@ public class DialogueManager : MonoBehaviour
 
             yield return new WaitUntil(() => continueToNextLine);
         }
+        Voice.Stop();
 
         HideAllPanels();
         
@@ -161,33 +165,24 @@ public class DialogueManager : MonoBehaviour
     }
 
     // --- Karakter Hareketlerini Kapatıp Açan Fonksiyon ---
+    // Script kapatılınca yürüme animasyonu takılı kalıyordu; artık sadece kontrol alınıyor
+    private bool donLocked, sanchoLocked;
     private void SetCharactersMovementState(bool state)
-{
-    // Sahnedeki "Player" etiketine sahip TÜM objeleri bulur (Don ve Sancho'yu)
-    GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
-
-    foreach (GameObject player in players)
     {
-        if (player != null)
+        DonMovement don = FindObjectOfType<DonMovement>();
+        SanchoMovement sancho = FindObjectOfType<SanchoMovement>();
+        if (!state)
         {
-            // Don'un hareket scriptini kapatmayı dene
-            var donMove = player.GetComponent("DonMovement") as MonoBehaviour;
-            if (donMove != null) donMove.enabled = state;
-
-            // Sancho'un hareket scriptini kapatmayı dene
-            var sanchoMove = player.GetComponent("SanchoMovement") as MonoBehaviour;
-            if (sanchoMove != null) sanchoMove.enabled = state;
-
-            // Fiziksel hareketleri sıfırla
-            var rb = player.GetComponent<Rigidbody>();
-            if (rb != null)
-            {
-                rb.velocity = Vector3.zero;
-                rb.angularVelocity = Vector3.zero;
-            }
+            donLocked |= don != null && don.isControlled;
+            sanchoLocked |= sancho != null && sancho.isControlled;
+            if (don != null) don.isControlled = false;
+            if (sancho != null) sancho.isControlled = false;
+            return;
         }
+        if (don != null && donLocked) don.isControlled = true;
+        if (sancho != null && sanchoLocked) sancho.isControlled = true;
+        donLocked = sanchoLocked = false;
     }
-}
 
     // Yazı tipinde kıvrık tırnaklar yok, ekranda boşluk çıkıyordu
     private static string Clean(string s) => s == null ? "" : s

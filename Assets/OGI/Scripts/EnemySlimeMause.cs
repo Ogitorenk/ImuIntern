@@ -41,6 +41,7 @@ public class EnemySlimeMouse : MonoBehaviour, IDamageable
     public float attackHitDelay = 0.3f;
 
     private bool isAttacking = false;
+    private float nextStagger;
     private float lastAttackTime = 0f;
 
     [Header("Slime Animator Ayarları")]
@@ -67,13 +68,19 @@ public class EnemySlimeMouse : MonoBehaviour, IDamageable
         FindActivePlayer();
         CheckRealityVisibility();
 
-        agent.speed = 4f;
+        agent.acceleration = 26f;
+        agent.avoidancePriority = Random.Range(30, 70);
+        agent.angularSpeed = 600f;
+        chaseRange *= 1.5f;
+        attackDamage *= 1.4f;
+        attackCooldown *= 0.6f;
         agent.stoppingDistance = attackRange - 0.1f;
     }
 
     void Update()
     {
         if (isDead) return;
+        EnemyDirector.Separate(agent, 1.6f);
 
         // Karakter değişti mi, kim aktif kontrol et ve görselliği güncelle
         FindActivePlayer();
@@ -125,7 +132,7 @@ public class EnemySlimeMouse : MonoBehaviour, IDamageable
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), 1f - Mathf.Exp(-9f * Time.deltaTime));
             }
 
-            if (Time.time >= lastAttackTime + attackCooldown)
+            if (Time.time >= lastAttackTime + attackCooldown && EnemyDirector.TryAttack())
             {
                 StartCoroutine(AttackRoutine());
             }
@@ -179,7 +186,7 @@ public class EnemySlimeMouse : MonoBehaviour, IDamageable
 
         if (agent != null)
         {
-            agent.speed = isDonActive ? 4f : 5.5f;
+            agent.speed = isDonActive ? 5.6f : 7f;
         }
     }
 
@@ -193,7 +200,16 @@ public class EnemySlimeMouse : MonoBehaviour, IDamageable
         if (isDonActive && slimeAnimator != null) slimeAnimator.SetTrigger(slimeAttackTrigger);
         else if (!isDonActive && mouseAnimator != null) mouseAnimator.SetTrigger(mouseAttackTrigger);
 
-        yield return new WaitForSeconds(attackHitDelay);
+        for (float t = 0f; t < attackHitDelay; t += Time.deltaTime)
+        {
+            if (targetPlayer != null && agent.enabled)
+            {
+                Vector3 to = targetPlayer.position - transform.position;
+                to.y = 0f;
+                if (to.magnitude > 1.1f) agent.Move(to.normalized * (7f * Time.deltaTime)); // üstüne sıçrar
+            }
+            yield return null;
+        }
 
         if (!isDead && !isTakingDamage && targetPlayer != null)
         {
@@ -213,7 +229,7 @@ public class EnemySlimeMouse : MonoBehaviour, IDamageable
             }
         }
 
-        yield return new WaitForSeconds(0.5f);
+        yield return new WaitForSeconds(0.3f);
         isAttacking = false;
     }
 
@@ -230,6 +246,9 @@ public class EnemySlimeMouse : MonoBehaviour, IDamageable
         }
         else
         {
+            // Her vuruşta donup kalıyordu, hiç saldıramıyordu: saldırırken ve art arda vuruşta sendelemez
+            if (isAttacking || Time.time < nextStagger) { Vfx.Hit(transform.position + Vector3.up); return; }
+            nextStagger = Time.time + 1.8f;
             StopAllCoroutines();
             AudioManager.PlayEnemy(isDonActive ? "Slime" : "Rat", EnemySoundEvent.Hurt, transform.position);
             StartCoroutine(DamageRoutine());

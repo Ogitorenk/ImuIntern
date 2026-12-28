@@ -35,6 +35,9 @@ public class EnemyVenusPlant : MonoBehaviour, IDamageable
     void Start()
     {
         currentHealth = maxHealth;
+        attackRange *= 1.4f;
+        attackCooldown *= 0.6f;
+        spitSpeed *= 1.3f;
         animator = GetComponentInChildren<Animator>();
 
         FindActivePlayer();

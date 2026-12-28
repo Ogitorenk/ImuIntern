@@ -212,7 +212,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5371225589254519091, guid: 971c0ed32ea9eae4f86ea95305f20737, type: 3}
       propertyPath: itemsToDrop.Array.size
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 7608740450182198560, guid: 971c0ed32ea9eae4f86ea95305f20737, type: 3}
       propertyPath: m_Name
@@ -1625,7 +1625,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1885317288769488703, guid: 6c77ff7439cf9794bae26fc18dab0f1d, type: 3}
       propertyPath: itemsToDrop.Array.size
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 2268620811114679666, guid: 6c77ff7439cf9794bae26fc18dab0f1d, type: 3}
       propertyPath: m_Name
@@ -3716,7 +3716,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1885317288769488703, guid: 6c77ff7439cf9794bae26fc18dab0f1d, type: 3}
       propertyPath: itemsToDrop.Array.size
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 1885317288769488703, guid: 6c77ff7439cf9794bae26fc18dab0f1d, type: 3}
       propertyPath: itemsToDrop.Array.data[0]
@@ -8342,7 +8342,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5371225589254519091, guid: 971c0ed32ea9eae4f86ea95305f20737, type: 3}
       propertyPath: itemsToDrop.Array.size
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 7608740450182198560, guid: 971c0ed32ea9eae4f86ea95305f20737, type: 3}
       propertyPath: m_Name
@@ -17200,7 +17200,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5371225589254519091, guid: 971c0ed32ea9eae4f86ea95305f20737, type: 3}
       propertyPath: itemsToDrop.Array.size
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 5371225589254519091, guid: 971c0ed32ea9eae4f86ea95305f20737, type: 3}
       propertyPath: itemsToDrop.Array.data[0]
@@ -25101,7 +25101,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9031208762655722718, guid: 6d5e99f1212cda44f96e7244171aa5f9, type: 3}
       propertyPath: dialogueSequence.Array.data[1].text
-      value: After all the way we came, we're finaly here...
+      value: After all the way we came, we're finally here...
       objectReference: {fileID: 0}
     - target: {fileID: 9031208762655722718, guid: 6d5e99f1212cda44f96e7244171aa5f9, type: 3}
       propertyPath: dialogueSequence.Array.data[2].text
@@ -31776,7 +31776,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1885317288769488703, guid: 6c77ff7439cf9794bae26fc18dab0f1d, type: 3}
       propertyPath: itemsToDrop.Array.size
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 1885317288769488703, guid: 6c77ff7439cf9794bae26fc18dab0f1d, type: 3}
       propertyPath: itemsToDrop.Array.data[0]
@@ -39156,7 +39156,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1885317288769488703, guid: 6c77ff7439cf9794bae26fc18dab0f1d, type: 3}
       propertyPath: itemsToDrop.Array.size
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 1885317288769488703, guid: 6c77ff7439cf9794bae26fc18dab0f1d, type: 3}
       propertyPath: itemsToDrop.Array.data[0]
@@ -41624,7 +41624,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1885317288769488703, guid: 6c77ff7439cf9794bae26fc18dab0f1d, type: 3}
       propertyPath: itemsToDrop.Array.size
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 2268620811114679666, guid: 6c77ff7439cf9794bae26fc18dab0f1d, type: 3}
       propertyPath: m_Name
@@ -45678,7 +45678,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1885317288769488703, guid: 6c77ff7439cf9794bae26fc18dab0f1d, type: 3}
       propertyPath: itemsToDrop.Array.size
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 1885317288769488703, guid: 6c77ff7439cf9794bae26fc18dab0f1d, type: 3}
       propertyPath: itemsToDrop.Array.data[0]
@@ -48813,7 +48813,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5371225589254519091, guid: 971c0ed32ea9eae4f86ea95305f20737, type: 3}
       propertyPath: itemsToDrop.Array.size
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 7608740450182198560, guid: 971c0ed32ea9eae4f86ea95305f20737, type: 3}
       propertyPath: m_Name
@@ -48874,7 +48874,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1885317288769488703, guid: 6c77ff7439cf9794bae26fc18dab0f1d, type: 3}
       propertyPath: itemsToDrop.Array.size
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 1885317288769488703, guid: 6c77ff7439cf9794bae26fc18dab0f1d, type: 3}
       propertyPath: itemsToDrop.Array.data[0]

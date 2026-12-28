@@ -78,7 +78,12 @@ public class CheckpointManager : MonoBehaviour
         // -------------------------------------------------------------
         // 1. ÖNCELİK: KAPIDAN GELDİK VE ÖZEL KOORDİNAT İSTENDİ
         // -------------------------------------------------------------
-        if (manualSpawnOverrideActive)
+        if (TwinRoom.Instance != null)
+        {
+            // İki karakter aynı sahnede: yerleri oda belirler, üst üste ışınlama
+            manualSpawnOverrideActive = false;
+        }
+        else if (manualSpawnOverrideActive)
         {
             Vector3 targetPos = manualSpawnPosition;
 

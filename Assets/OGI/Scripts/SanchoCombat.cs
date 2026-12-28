@@ -32,6 +32,7 @@ public class SanchoCombat : MonoBehaviour
     public float zoomSpeed = 10f;
     private float currentOffsetX = 0f;
     private float currentOffsetY = 0f;
+    private float aimBlend;
 
     private float[] baseOffsetX = new float[3];
     private float[] baseOffsetY = new float[3];
@@ -211,9 +212,13 @@ public class SanchoCombat : MonoBehaviour
         float targetOffsetX = isAiming ? aimOffsetX : 0f;
         float targetOffsetY = isAiming ? aimOffsetY : 0f;
 
-        normalCamera.m_Lens.FieldOfView = Mathf.Lerp(normalCamera.m_Lens.FieldOfView, targetFOV, Time.deltaTime * zoomSpeed);
-        currentOffsetX = Mathf.Lerp(currentOffsetX, targetOffsetX, Time.deltaTime * zoomSpeed);
-        currentOffsetY = Mathf.Lerp(currentOffsetY, targetOffsetY, Time.deltaTime * zoomSpeed);
+        // Sabit sürede biter; eskisi uzun kuyruklu olduğu için nişan aşağı kayıyordu
+        aimBlend = Mathf.MoveTowards(aimBlend, targetFOV < normalFOV ? 1f : 0f, Time.unscaledDeltaTime / 0.16f);
+        float e = aimBlend * aimBlend * (3f - 2f * aimBlend);
+        normalCamera.m_Lens.FieldOfView = Mathf.Lerp(normalFOV, aimFOV, e);
+        currentOffsetX = aimOffsetX * e;
+        currentOffsetY = aimOffsetY * e;
+        MoveFeel.AimCamera(normalCamera, e);
 
         for (int i = 0; i < 3; i++)
         {

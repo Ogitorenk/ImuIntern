@@ -67,7 +67,7 @@ public class LeverFixing : MonoBehaviour
 
     void Update()
     {
-        if (isBroken && playerInRange && !miniGameActive && Input.GetKeyDown(startKey))
+        if (isBroken && playerInRange && sanchoPlayer != null && sanchoPlayer.isActiveAndEnabled && sanchoPlayer.isControlled && !miniGameActive && Input.GetKeyDown(startKey))
         {
             StartCoroutine(StartMiniGame());
         }

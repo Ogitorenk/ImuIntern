@@ -147,6 +147,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
     public GameObject crosshairUI;
 
     private CharacterController controller;
+    private MoveFeel feel;
     private Vector3 spawnPosition;
     private Transform cam;
     private Animator animator;
@@ -163,6 +164,10 @@ public class SanchoMovement : MonoBehaviour, IDamageable
         animator = GetComponentInChildren<Animator>();
         // Adım olayını iletir; bazı sahnelerde eksikti ve ayak sesi hiç çalmıyordu
         if (animator != null && animator.GetComponent<CharacterAudioBridge>() == null) animator.gameObject.AddComponent<CharacterAudioBridge>();
+
+        feel = new MoveFeel(controller, animator != null ? animator.transform : null, "World_Don");
+        groundMask = feel.Mask;
+        MoveFeel.TuneCamera(normalCamera, transform);
 
         // Savaş scriptini otomatik bul
         sanchoCombat = GetComponent<SanchoCombat>();
@@ -314,8 +319,9 @@ public class SanchoMovement : MonoBehaviour, IDamageable
         if (isZiplining && isControlled && Input.GetButtonDown("Jump"))
         {
             isZiplining = false;
-            velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            velocity.y = MoveFeel.JumpSpeed(jumpHeight);
             jumpCount = 1;
+            feel.Jumped();
 
             // --- SES ENTEGRASYONU (SANCHO ZIPLAMA SESİNE BAĞLANDI) ---
             if (AudioManager.Instance != null) AudioManager.Instance.PlaySound(AudioManager.Instance.sanchoJumpSound, transform.position);
@@ -427,7 +433,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
             if (isCrawling) currentSpeed = crawlSpeed;
             else if (isCrouching) currentSpeed = crouchSpeed;
             else if (isWalking) currentSpeed = walkSpeed;
-            else if (isControlled && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) && !isCrouchToggled && isGrounded) currentSpeed = sprintSpeed;
+            else if (feel.KeepSprint(isControlled && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) && !isCrouchToggled)) currentSpeed = sprintSpeed;
             else currentSpeed = speed;
 
             if (DonMovement.isTimePotionActive)
@@ -448,7 +454,8 @@ public class SanchoMovement : MonoBehaviour, IDamageable
         }
 
         wasGrounded = isGrounded;
-        isGrounded = Physics.CheckSphere(groundCheck.position, groundDistance, groundMask, QueryTriggerInteraction.Ignore);
+        float impact = velocity.y;
+        isGrounded = feel.CheckGround(velocity.y);
 
         if (!isGrounded && velocity.y < 0)
         {
@@ -466,7 +473,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
             Vfx.Dust(groundCheck.position, 0.4f, 7);
 
             if (animator != null) animator.SetTrigger("Land");
-            landStunTimer = landStunDuration;
+            feel.Landed(impact);
         }
 
         if (isZiplining)
@@ -478,21 +485,16 @@ public class SanchoMovement : MonoBehaviour, IDamageable
         }
         else
         {
-            // ==============================================================================
-            // === GÜNCELLENDİ: RAMPA VE MERDİVENLERDEN AŞAĞI İNERKEN YAPIŞMA SİHRİ ===
-            // ==============================================================================
-            if (isGrounded && velocity.y < 0)
+            if (isGrounded && velocity.y <= 0f)
             {
-                velocity.y = -8f; // Merdivenlerden aşağı akarken havada asılı kalıp zıplama hakkı ölmesin kanka!
-                velocity.x = 0f;
-                velocity.z = 0f;
+                velocity = new Vector3(0f, -2f, 0f); // merdivene yapışmayı MoveFeel yapıyor
                 jumpCount = 0;
-
                 if (animator != null) animator.ResetTrigger("Jump");
             }
             else if (!isGrounded && jumpCount == 0)
             {
-                jumpCount = maxJumps;
+                if (wasGrounded && velocity.y < 0f) velocity.y = 0f; // kenardan çıkınca taş gibi düşmesin
+                if (!feel.CanGroundJump) jumpCount = maxJumps;
             }
         }
 
@@ -507,7 +509,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
         float vertical = (isControlled && !isDrinking && !isRepairing && crawlStartTimer <= 0f && !isAttacking) ? Input.GetAxisRaw("Vertical") : 0f;
         Vector3 inputDir = new Vector3(horizontal, 0f, vertical).normalized;
 
-        if ((isControlled && Mathf.Abs(Input.GetAxis("Mouse X")) > 0.01f) || inputDir.magnitude < 0.1f)
+        // Kamera nereye bakıyorsa ileri orası
         {
             referenceYaw = cam.eulerAngles.y;
         }
@@ -559,7 +561,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
                         }
 
                         Vector3 moveDir = Quaternion.Euler(0f, targetAngle, 0f) * Vector3.forward;
-                        if (controller.enabled) controller.Move(moveDir.normalized * currentSpeed * Time.deltaTime);
+                        feel.Wish(moveDir.normalized * currentSpeed);
                     }
                 }
             }
@@ -581,7 +583,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
                     float targetAngle = Mathf.Atan2(horizontal, vertical) * Mathf.Rad2Deg + trueYaw;
                     Vector3 moveDir = Quaternion.Euler(0f, targetAngle, 0f) * Vector3.forward;
 
-                    if (controller.enabled) controller.Move(moveDir.normalized * (currentSpeed * 0.6f) * Time.deltaTime);
+                    feel.Wish(moveDir.normalized * (currentSpeed * 0.6f));
                 }
             }
         }
@@ -636,10 +638,11 @@ public class SanchoMovement : MonoBehaviour, IDamageable
             }
         }
 
-        if (isControlled && Input.GetButtonDown("Jump") && jumpCount < maxJumps && landStunTimer <= 0 && !isZiplining && !isHoldingBox && !isDrinking && !isRepairing && !isCrouchToggled && !isDodging && !isAttacking && !isAiming)
+        if (feel.WantsJump(isControlled && Input.GetButtonDown("Jump")) && isControlled && jumpCount < maxJumps && !isZiplining && !isHoldingBox && !isDrinking && !isRepairing && !isCrouchToggled && !isDodging && !isAttacking && !isAiming)
         {
-            velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            velocity = new Vector3(0f, MoveFeel.JumpSpeed(jumpHeight), 0f);
             jumpCount++;
+            feel.Jumped();
 
             // --- SES ENTEGRASYONU (SANCHO OK ZIPLAMA SESİNE BAĞLANDI) ---
             if (AudioManager.Instance != null) AudioManager.Instance.PlaySound(AudioManager.Instance.sanchoJumpSound, transform.position);
@@ -652,24 +655,14 @@ public class SanchoMovement : MonoBehaviour, IDamageable
             velocity.y *= jumpCutMultiplier;
         }
 
-        if (!isZiplining)
-        {
-            if (velocity.y < 0)
-            {
-                velocity.y += gravity * fallMultiplier * Time.deltaTime;
-            }
-            else
-            {
-                velocity.y += gravity * Time.deltaTime;
-            }
+        if (isDodging || isZiplining || currentHealth <= 0) feel.Stop();
+        if (!isZiplining) feel.Move(ref velocity, Time.deltaTime);
+        feel.Animate(Time.deltaTime);
+    }
 
-            if (velocity.y < terminalVelocity)
-            {
-                velocity.y = terminalVelocity;
-            }
-        }
-
-        if (controller.enabled) controller.Move(velocity * Time.deltaTime);
+    void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        if (feel != null) feel.OnHit(hit);
     }
 
     // ==============================================================================
@@ -734,8 +727,9 @@ public class SanchoMovement : MonoBehaviour, IDamageable
 
     public void ExternalJump(float bounceHeight)
     {
-        velocity.y = Mathf.Sqrt(bounceHeight * -2f * gravity);
+        velocity.y = MoveFeel.JumpSpeed(bounceHeight);
         jumpCount = 1;
+        if (feel != null) feel.Jumped();
 
         // --- SES ENTEGRASYONU (SANCHO ZIPLAMA SESİNE BAĞLANDI) ---
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySound(AudioManager.Instance.sanchoJumpSound, transform.position);
@@ -756,11 +750,10 @@ public class SanchoMovement : MonoBehaviour, IDamageable
             HUDManager.Instance.UpdateSanchoHealth(currentHealth, maxHealth);
         }
 
-        iFrames = 1f;
+        iFrames = 0.8f;
         isDodging = false;
 
-        velocity.y = 5f;
-        isGrounded = false;
+        HitFeedback.Play(transform, currentHealth / maxHealth);
 
         // --- GÜNCELLENDİ: AKILLI HASAR VE ÖLÜM SES SİSTEMİ BAĞLANTISI ---
         if (AudioManager.Instance != null)
@@ -839,6 +832,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
         velocity = Vector3.zero;
 
         Vector3 respawnPos = CheckpointManager.Instance != null ? CheckpointManager.Instance.GetLastCheckpoint() : spawnPosition;
+        if (TwinRoom.Instance != null) respawnPos = TwinRoom.Instance.SanchoSpawn;
 
         controller.enabled = false;
         transform.position = respawnPos;

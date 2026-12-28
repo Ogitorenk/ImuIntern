@@ -7,6 +7,111 @@ public class LanceObj : MonoBehaviour
     // --- SAHNEDEKİ TEK MIZRAĞI TUTACAK HAFIZA ---
     // ========================================================
     private static LanceObj currentActiveLance;
+    public static LanceObj Current => currentActiveLance;
+
+    private const float ShaftLength = 4.8f;
+    private Vector3 lastPos;
+    private bool launched;
+    private Transform followed;
+    private Vector3 followPos;
+    private Quaternion followRot;
+
+    /// <summary>Nişanın gösterdiği nokta. Saplanabilir tablo biraz yandaysa ona yapışır.</summary>
+    public static Vector3 AimPoint(Ray ray)
+    {
+        int mask = ~LayerMask.GetMask("Player_Don", "Player_Sancho", "Ignore Raycast", "DeathZoneLayer", "AudioZone");
+        Transform player = DualRealityManager.ActivePlayer;
+        // Kamera ile karakter arasındaki şeylere değil, karakterin önüne nişan al
+        if (player != null) ray.origin = ray.GetPoint(Mathf.Max(0f, Vector3.Dot(player.position - ray.origin, ray.direction)));
+        bool any = Physics.Raycast(ray, out RaycastHit hit, 300f, mask, QueryTriggerInteraction.Ignore);
+        if (any && IsLatchWall(hit.collider)) return hit.point;
+        float far = any ? hit.distance + 1.2f : 300f;
+        if (Physics.SphereCast(ray, 0.8f, out RaycastHit near, far, 1 << LayerMask.NameToLayer("Wall"), QueryTriggerInteraction.Ignore) && IsLatchWall(near.collider))
+        {
+            Bounds b = near.collider.bounds;
+            return near.collider.ClosestPoint(Vector3.MoveTowards(near.point, b.center, 0.35f));
+        }
+        return any ? hit.point : ray.GetPoint(300f);
+    }
+
+    /// <summary>Tablo duvara gömülü olduğu için mızrak bazen önce arkadaki duvara değiyor; yakındaki tabloyu bulur.</summary>
+    private static Collider LatchNear(Collider touched, Vector3 point)
+    {
+        if (touched != null && IsLatchWall(touched)) return touched;
+        Collider best = null;
+        float near = 0.75f;
+        foreach (Collider c in Physics.OverlapSphere(point, near, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (!IsLatchWall(c) || (c is MeshCollider m && !m.convex)) continue;
+            float d = Vector3.Distance(c.ClosestPoint(point), point);
+            if (d < near) { near = d; best = c; }
+        }
+        return best;
+    }
+
+    private static bool IsLatchWall(Collider c) => c.CompareTag("Wall") || (c.transform.parent != null && c.transform.parent.CompareTag("Wall"));
+
+    /// <summary>Verilen noktanın mızrak sapına uzaklığı.</summary>
+    public float DistanceTo(Vector3 p)
+    {
+        Vector3 a = transform.position, d = -transform.up;
+        return Vector3.Distance(p, a + d * Mathf.Clamp(Vector3.Dot(p - a, d), 0f, ShaftLength));
+    }
+
+    public void Launch(Vector3 direction)
+    {
+        Rigidbody body = GetComponent<Rigidbody>();
+        body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        body.interpolation = RigidbodyInterpolation.Interpolate;
+        body.useGravity = false; // nişan alınan yere düz gitsin
+        lastPos = body.position;
+        launched = true;
+    }
+
+    // Çok hızlı uçtuğu için ince duvarın içinden geçebiliyordu: her adımda yolu tara
+    void FixedUpdate()
+    {
+        if (!launched || isStuck || hasHitEnemy || rb == null) return;
+        Vector3 next = rb.position + rb.velocity * Time.fixedDeltaTime, way = next - lastPos;
+        int mask = ~LayerMask.GetMask("Player_Don", "Player_Sancho", "Ignore Raycast", "DeathZoneLayer", "AudioZone");
+        if (way.sqrMagnitude > 0.0001f && Physics.Raycast(lastPos, way.normalized, out RaycastHit hit, way.magnitude, mask, QueryTriggerInteraction.Ignore)
+            && hit.rigidbody != rb)
+        {
+            Collider wall = LatchNear(hit.collider, hit.point);
+            if (wall != null) Stick(wall.transform, wall.ClosestPoint(hit.point), hit.normal);
+        }
+        lastPos = rb.position;
+    }
+
+    void LateUpdate()
+    {
+        if (!isStuck) return;
+        if (followed == null) { Destroy(gameObject); return; }
+        // Çocuğu yapmak yerine takip et: ölçekli duvarlarda mızrak eğriliyordu
+        transform.SetPositionAndRotation(followed.TransformPoint(followPos), followed.rotation * followRot);
+    }
+
+    private void Stick(Transform wall, Vector3 point, Vector3 normal)
+    {
+        if (isStuck) return;
+        isStuck = true;
+        launched = false;
+        normal.y = 0f;
+        normal.Normalize();
+        GameAudio.Play("arrow_hit", point, 0.9f, 0.8f);
+        Vfx.Burst(point, new Color(0.75f, 0.6f, 0.45f), 12, 0.14f, 3.5f, 0.5f, 1.5f, true, 0.2f);
+        HitFeedback.Shake(0.06f);
+        rb.velocity = rb.angularVelocity = Vector3.zero;
+        rb.interpolation = RigidbodyInterpolation.None;
+        rb.isKinematic = true;
+        wallNormal = normal;
+        if (destroyRoutine != null) { StopCoroutine(destroyRoutine); destroyRoutine = null; }
+        transform.SetPositionAndRotation(point - normal * embedDepth, Quaternion.LookRotation(-normal) * Quaternion.Euler(stickRotationOffset));
+        followed = wall;
+        followPos = wall.InverseTransformPoint(transform.position);
+        followRot = Quaternion.Inverse(wall.rotation) * transform.rotation;
+        gameObject.tag = "Lance";
+    }
 
     private Rigidbody rb;
     public bool isStuck = false;
@@ -74,66 +179,25 @@ public class LanceObj : MonoBehaviour
         // ========================================================
         // --- SENİN ORİJİNAL DUVARA SAPLANMA MANTIĞIN ---
         // ========================================================
-        if (!collision.gameObject.CompareTag("Wall"))
+        ContactPoint contact = collision.GetContact(0);
+        Collider wall = LatchNear(collision.collider, contact.point);
+        if (wall == null || Mathf.Abs(contact.normal.y) > 0.8f)
         {
             CancelStick();
             return;
         }
-
-        ContactPoint contact = collision.contacts[0];
-
-        // --- KÖŞE BUG'I VE HIZ DÜZELTMESİ ---
-        Vector3 gercekCarpmaYonu = -collision.relativeVelocity.normalized;
-
-        float hitAngle = Vector3.Angle(gercekCarpmaYonu, -contact.normal);
-
-        Debug.Log($"Mızrak Duvara Vurdu! Çarpma Açısı: {hitAngle}");
-
-        if (hitAngle > maxHitAngle)
-        {
-            Debug.Log("❌ AÇI ÇOK GENİŞ! Mızrak saplanması iptal edildi.");
-            CancelStick();
-            return;
-        }
-
-        // --- KUSURSUZ SAPLANMA ---
-        Debug.Log("✅ AÇI UYGUN! Mızrak saplanıyor.");
-        isStuck = true;
-        GameAudio.Play("arrow_hit", transform.position, 0.8f, 0.8f);
-
-        // ==============================================================================
-        // === FİZİKSEL ARTIK TEMİZLEME DUVARI: Saçmalamayı engelleyen asıl kısım burası kanka ===
-        // ==============================================================================
-        if (rb != null)
-        {
-            rb.velocity = Vector3.zero;        // Mızrağın ileri/geri tüm hızını anında sıfırla
-            rb.angularVelocity = Vector3.zero; // Çarpma anındaki dönme momentumunu tamamen sıfırlaki dik kalmasın
-            rb.isKinematic = true;             // Fizik motorunu devre dışı bırak
-        }
-
-        wallNormal = contact.normal;
-
-        if (destroyRoutine != null)
-        {
-            StopCoroutine(destroyRoutine);
-            destroyRoutine = null;
-            Debug.Log("🛡️ Mızrak saplandığı için yok olma emri iptal edildi!");
-        }
-
-        // === SEVDİĞİN ORİJİNAL HESAPLAMALARINA HİÇ DOKUNULMADI KANKA ===
-        Quaternion lookRot = Quaternion.LookRotation(-contact.normal);
-        transform.rotation = lookRot * Quaternion.Euler(stickRotationOffset);
-
-        transform.position = contact.point;
-        transform.position += -contact.normal * embedDepth;
-
-        transform.SetParent(collision.transform);
-        gameObject.tag = "Lance";
+        Stick(wall.transform, contact.point, contact.normal);
     }
 
     private void CancelStick()
     {
         gameObject.tag = "Untagged";
+        if (launched)
+        {
+            launched = false;
+            rb.useGravity = true;
+            GameAudio.Play("shield_block", transform.position, 0.5f, 1.3f);
+        }
 
         if (destroyRoutine == null && gameObject.activeInHierarchy)
         {

@@ -22,6 +22,7 @@ public class NPCDialogueTrigger : MonoBehaviour
 
     private void Update()
     {
+        if (isPlayerInRange) DonMovement.talkUntil = Time.time + 0.15f;
         // Oyuncu alandaysa ve Etkileşim tuşuna (E) basarsa
         if (isPlayerInRange && Input.GetKeyDown(KeyCode.E))
         {

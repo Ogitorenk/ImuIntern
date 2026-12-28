@@ -32,6 +32,7 @@ public class EnemyMelee : MonoBehaviour, IDamageable
     public float attackHitDelay = 0.5f;
 
     private bool isAttacking = false;
+    private float nextStagger;
     private float lastAttackTime = 0f;
 
     [HideInInspector] public Animator animator;
@@ -53,6 +54,7 @@ public class EnemyMelee : MonoBehaviour, IDamageable
 
     void Start()
     {
+        if (!isRanged) maxHealth *= 0.85f; // artık daha sık vuruyor, sünger gibi olmasın
         currentHealth = maxHealth;
         animator = GetComponentInChildren<Animator>();
         agent = GetComponent<NavMeshAgent>();
@@ -64,7 +66,16 @@ public class EnemyMelee : MonoBehaviour, IDamageable
         if (visualAxe != null) visualAxe.SetActive(false);
         if (visualBow != null) visualBow.SetActive(false);
 
-        agent.speed = 3.5f;
+        agent.speed = 5.2f;
+        agent.acceleration = 24f;
+        agent.radius = Mathf.Max(agent.radius, 0.6f);
+        agent.avoidancePriority = Random.Range(30, 70); // iç içe girmesinler
+        agent.angularSpeed = 540f;
+        chaseRange *= 1.4f;
+        attackDamage *= isRanged ? 1.1f : 0.88f;
+        attackCooldown *= isRanged ? 0.8f : 0.6f;
+        projectileSpeed *= 1.35f;
+        attackHitDelay *= 0.8f;
 
         // ==============================================================================================
         // --- BUG FIX 2: MENZİL KARIŞIKLIĞINI KÖKTEN ÇÖZME HİLESİ ---
@@ -85,6 +96,7 @@ public class EnemyMelee : MonoBehaviour, IDamageable
     void Update()
     {
         if (isDead) return;
+        EnemyDirector.Separate(agent, 1.7f);
 
         FindActivePlayer();
 
@@ -127,7 +139,7 @@ public class EnemyMelee : MonoBehaviour, IDamageable
             if (direction != Vector3.zero)
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), 1f - Mathf.Exp(-6f * Time.deltaTime));
 
-            if (Time.time >= lastAttackTime + attackCooldown)
+            if (Time.time >= lastAttackTime + attackCooldown && (isRanged || EnemyDirector.TryAttack()))
             {
                 StartCoroutine(AttackRoutine());
             }
@@ -192,7 +204,18 @@ public class EnemyMelee : MonoBehaviour, IDamageable
             if (animator != null) animator.SetTrigger("Attack");
         }
 
-        yield return new WaitForSeconds(attackHitDelay);
+        // Balta inerken hedefe doğru atılır, geri çekilerek kaçmak yetmez
+        for (float t = 0f; t < attackHitDelay; t += Time.deltaTime)
+        {
+            if (!isRanged && player != null && agent.enabled)
+            {
+                Vector3 to = player.position - transform.position;
+                to.y = 0f;
+                if (to.magnitude > 1.9f) agent.Move(to.normalized * (5.5f * Time.deltaTime));
+                if (to != Vector3.zero) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(to), 1f - Mathf.Exp(-8f * Time.deltaTime));
+            }
+            yield return null;
+        }
 
         if (!isDead && !isTakingDamage && player != null && isPlayerAlive())
         {
@@ -246,7 +269,7 @@ public class EnemyMelee : MonoBehaviour, IDamageable
             }
         }
 
-        yield return new WaitForSeconds(1f - attackHitDelay);
+        yield return new WaitForSeconds(Mathf.Max(0.15f, 0.85f - attackHitDelay));
 
         if (visualAxe != null) visualAxe.SetActive(false);
         if (visualBow != null) visualBow.SetActive(false);
@@ -267,7 +290,10 @@ public class EnemyMelee : MonoBehaviour, IDamageable
         }
         else
         {
-            StopAllCoroutines(); // yarım kalan saldırı devam etmesin
+            // Her vuruşta donup kalıyordu, hiç saldıramıyordu: saldırırken ve art arda vuruşta sendelemez
+            if (isAttacking || Time.time < nextStagger) { Vfx.Hit(transform.position + Vector3.up); return; }
+            nextStagger = Time.time + 1.8f;
+            StopAllCoroutines();
             AudioManager.PlayEnemy(SoundId, EnemySoundEvent.Hurt, transform.position);
             StartCoroutine(DamageRoutine());
         }

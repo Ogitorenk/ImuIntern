@@ -213,6 +213,15 @@ public class DonCombat : MonoBehaviour
     {
         bool isAiming = Input.GetMouseButton(1);
 
+        // Kalkan, saldırıyı yarıda kesebilir: savunma tuşa basınca gelsin
+        if (Input.GetKey(blockKey) && isAttacking && Time.time - lastAttackTime > hitDelay + 0.05f)
+        {
+            if (attackResetRoutine != null) StopCoroutine(attackResetRoutine);
+            attackResetRoutine = StartCoroutine(ResetAttackState(0f));
+            isAttacking = false;
+            if (meleeLancePivot != null) meleeLancePivot.SetActive(false);
+        }
+
         if (Input.GetKey(blockKey) && !isAttacking && !isAiming && donMovement.isGrounded)
         {
             // --- SES ENTEGRASYONU (Kalkanı kaldırdığı ilk kare) ---
