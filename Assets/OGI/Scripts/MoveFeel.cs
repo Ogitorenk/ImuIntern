@@ -13,7 +13,7 @@ public class MoveFeel
     // Çıkılabilen basamak (m). CharacterController.stepOffset karakterin ölçeğiyle çarpılmaz, dünya ölçüsüdür.
     private const float Step = 0.5f, AirStep = 0.3f;
     // Yatay hız değişimi (m/s²)
-    private const float GroundAccel = 70f, GroundBrake = 85f, AirAccel = 26f, AirBrake = 9f;
+    private const float GroundAccel = 70f, GroundBrake = 85f, AirAccel = 60f, AirBrake = 45f; // havada da tam kontrol: bloğun üstünde durabilsin
 
     private readonly CharacterController cc;
     private readonly Transform t, model;
@@ -139,6 +139,7 @@ public class MoveFeel
             else if (StepBelow(out float drop))
                 cc.Move(Vector3.down * Mathf.Min(drop, 6f * dt)); // kenardan yumuşak in
         }
+        Unstick(moving, start, dt);
     }
 
     private bool StepBelow(out float drop)
@@ -146,6 +147,36 @@ public class MoveFeel
         bool found = Physics.Raycast(Foot + Vector3.up * 0.3f, Vector3.down, out RaycastHit hit, 0.95f, mask, QueryTriggerInteraction.Ignore) && hit.normal.y > 0.55f;
         drop = found ? Mathf.Max(0f, hit.distance - 0.3f) : 0f;
         return found;
+    }
+
+    // Düşman itmesi veya kapanan kapı karakteri duvarın içine gömerse son sağlam yerine döner
+    private readonly Vector3[] safe = new Vector3[4];
+    private int safeCount;
+    private float safeTimer, stuck;
+
+    private void Unstick(bool moving, Vector3 start, float dt)
+    {
+        float moved = (t.position - start).magnitude;
+        stuck = moving && moved < 0.5f * dt ? stuck + dt : 0f;
+        if (Grounded && moved > 1f * dt && (safeTimer += dt) > 0.4f)
+        {
+            safeTimer = 0f;
+            if (!Buried()) safe[safeCount++ % safe.Length] = t.position;
+        }
+        if (stuck < 1f) return;
+        stuck = 0f;
+        if (safeCount < safe.Length || !Buried()) return;
+        cc.enabled = false;
+        t.position = safe[safeCount % safe.Length]; // en eskisi
+        cc.enabled = true;
+        safeCount = 0;
+        Stop();
+    }
+
+    private bool Buried()
+    {
+        float r = Radius * 0.6f, h = cc.height * t.lossyScale.y;
+        return Physics.CheckCapsule(Foot + Vector3.up * (r + 0.3f), Foot + Vector3.up * (h - r - 0.1f), r, mask, QueryTriggerInteraction.Ignore);
     }
 
     public void OnHit(ControllerColliderHit hit)

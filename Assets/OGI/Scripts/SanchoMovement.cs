@@ -165,6 +165,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
         // Adım olayını iletir; bazı sahnelerde eksikti ve ayak sesi hiç çalmıyordu
         if (animator != null && animator.GetComponent<CharacterAudioBridge>() == null) animator.gameObject.AddComponent<CharacterAudioBridge>();
 
+        jumpHeight = Mathf.Max(jumpHeight, 2.3f); // atlayışlar kıl payı olmasın
         feel = new MoveFeel(controller, animator != null ? animator.transform : null, "World_Don");
         groundMask = feel.Mask;
         MoveFeel.TuneCamera(normalCamera, transform);
@@ -747,7 +748,8 @@ public class SanchoMovement : MonoBehaviour, IDamageable
     {
         if (currentHealth <= 0) return;
 
-        if (iFrames > 0) return;
+        bool fatal = damageAmount >= 9000f; // boşluk: hasar sonrası dokunulmazlık veya kalkan kurtarmaz, yoksa haritanın altına düşüp kalıyor
+        if (iFrames > 0 && !fatal) return;
 
         currentHealth -= damageAmount;
 

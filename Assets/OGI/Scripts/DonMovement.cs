@@ -224,6 +224,7 @@ public class DonMovement : MonoBehaviour, IDamageable
         normalHeight = 1.15f;
         dashDuration = Mathf.Min(dashDuration, 0.45f);
         latchRadius = Mathf.Max(latchRadius, 4.5f);
+        jumpHeight = Mathf.Max(jumpHeight, 2.3f); // atlayışlar kıl payı olmasın
         feel = new MoveFeel(controller, animator != null ? animator.transform : null, "World_Sancho");
         groundMask = feel.Mask;
         MoveFeel.TuneCamera(normalCamera, transform);
@@ -1105,9 +1106,10 @@ public class DonMovement : MonoBehaviour, IDamageable
 
     public void TakeDamage(float damageAmount)
     {
-        if (currentHealth <= 0 || iFrames > 0 || isDodging) return;
+        bool fatal = damageAmount >= 9000f; // boşluk: hasar sonrası dokunulmazlık veya kalkan kurtarmaz, yoksa haritanın altına düşüp kalıyor
+        if (currentHealth <= 0 || (!fatal && (iFrames > 0 || isDodging))) return;
 
-        if (donCombat != null && donCombat.shieldScript != null)
+        if (!fatal && donCombat != null && donCombat.shieldScript != null)
         {
             damageAmount = donCombat.shieldScript.BlockDamage(damageAmount);
         }
