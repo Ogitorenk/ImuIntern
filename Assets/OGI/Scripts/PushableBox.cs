@@ -45,6 +45,7 @@ public class PushableBox : MonoBehaviour
 
     // === KUTU İTME SESİ İÇİN ÖZEL SES CİHAZI ===
     private AudioSource boxAudioSource;
+    private static AudioClip scrape;
 
     void Awake()
     {
@@ -166,13 +167,12 @@ public class PushableBox : MonoBehaviour
                 // Zamanlayıcı dolduysa veya henüz ilk harekete başladıysak sesi çal kanka!
                 if (soundTimer <= 0f)
                 {
-                    if (boxAudioSource.clip != AudioManager.Instance.boxPushSound)
-                    {
-                        boxAudioSource.clip = AudioManager.Instance.boxPushSound;
-                    }
-
-                    boxAudioSource.volume = AudioManager.Instance.boxPushVolume;
+                    if (scrape == null) scrape = Resources.Load<AudioClip>("Grunt/box_scrape");
+                    boxAudioSource.clip = scrape != null ? scrape : AudioManager.Instance.boxPushSound;
+                    boxAudioSource.volume = AudioManager.Instance.boxPushVolume * 0.7f;
                     boxAudioSource.Play();
+                    AudioClip strain = AudioManager.Grunt("sancho_push"); // Sancho ıkınır
+                    if (strain != null) boxAudioSource.PlayOneShot(strain, 1.3f);
 
                     // Zamanlayıcıyı 3.5 saniyeye kuruyoruz kanka
                     soundTimer = soundRepeatInterval;
