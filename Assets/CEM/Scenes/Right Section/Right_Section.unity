@@ -102020,6 +102020,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5631566983482932868, guid: f7fdb1a2b9fa0764fa6b909275d5d3e1, type: 3}
   m_PrefabInstance: {fileID: 833907219}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &833907221 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2157616332649723222, guid: f7fdb1a2b9fa0764fa6b909275d5d3e1, type: 3}
+  m_PrefabInstance: {fileID: 833907219}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df6c8ad6cc9a2674d9d600fcac156634, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &838548517
 GameObject:
   m_ObjectHideFlags: 0
@@ -235486,6 +235497,38 @@ PrefabInstance:
     - target: {fileID: 2679418374492839689, guid: 3bae7906a8272ad45a36d75c7dbdaa4f, type: 3}
       propertyPath: m_Name
       value: LeverBroken
+      objectReference: {fileID: 0}
+    - target: {fileID: 6915088353681255145, guid: 3bae7906a8272ad45a36d75c7dbdaa4f, type: 3}
+      propertyPath: onDeactivate.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6915088353681255145, guid: 3bae7906a8272ad45a36d75c7dbdaa4f, type: 3}
+      propertyPath: onActivate.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 833907221}
+    - target: {fileID: 6915088353681255145, guid: 3bae7906a8272ad45a36d75c7dbdaa4f, type: 3}
+      propertyPath: onDeactivate.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6915088353681255145, guid: 3bae7906a8272ad45a36d75c7dbdaa4f, type: 3}
+      propertyPath: onDeactivate.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 833907221}
+    - target: {fileID: 6915088353681255145, guid: 3bae7906a8272ad45a36d75c7dbdaa4f, type: 3}
+      propertyPath: onDeactivate.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6915088353681255145, guid: 3bae7906a8272ad45a36d75c7dbdaa4f, type: 3}
+      propertyPath: onDeactivate.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: DeactivatePlatform
+      objectReference: {fileID: 0}
+    - target: {fileID: 6915088353681255145, guid: 3bae7906a8272ad45a36d75c7dbdaa4f, type: 3}
+      propertyPath: onActivate.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: MovingColliders, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 6915088353681255145, guid: 3bae7906a8272ad45a36d75c7dbdaa4f, type: 3}
+      propertyPath: onDeactivate.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: MovingColliders, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 7648646275441526433, guid: 3bae7906a8272ad45a36d75c7dbdaa4f, type: 3}
       propertyPath: m_LocalPosition.x

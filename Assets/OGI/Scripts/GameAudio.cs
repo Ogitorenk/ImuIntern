@@ -72,6 +72,14 @@ public class GameAudio : MonoBehaviour
         }
 
         foreach (Button b in FindObjectsOfType<Button>(true)) AddButtonSounds(b);
+
+        // Sinematik kopyalarında adım olayını dinleyen bileşen yok: "has no receiver" hatası veriyordu
+        foreach (Animator an in FindObjectsOfType<Animator>(true))
+        {
+            RuntimeAnimatorController c = an.runtimeAnimatorController;
+            if (c != null && (c.name == "DonAnimator" || c.name == "SanchoAnimator") && an.GetComponent<CharacterAudioBridge>() == null)
+                an.gameObject.AddComponent<CharacterAudioBridge>();
+        }
     }
 
     private void AddButtonSounds(Button button)

@@ -669075,6 +669075,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: LeverUniversal (TEST)
       objectReference: {fileID: 0}
+    - target: {fileID: 8321597395351337180, guid: 9d8a625104db3094ca3dc3513144f235, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
