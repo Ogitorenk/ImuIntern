@@ -59,7 +59,7 @@ public class MoveFeel
 
     public bool CheckGround(float verticalSpeed)
     {
-        bool g = false;
+        bool g = perched = false;
         if (cc.enabled && verticalSpeed <= 0.5f && Time.time >= noSnapUntil)
         {
             float r = Radius * 0.85f;
@@ -78,7 +78,8 @@ public class MoveFeel
             // Merdivenden inerken küre basamağın kenarına değer; ayağın altındaki basamağa bak
             if (!g && Grounded) g = StepBelow(out _);
             // Düşmesi gerekirken düşmüyorsa bir şeyin üstündedir: havada asılı kalıp zıplayamama olmasın
-            if (!g && resting > 0.06f) g = true;
+            perched = !g && resting > 0.06f;
+            if (perched) g = true;
         }
         if (g) { lastGround = Time.time; Flung = false; }
         Grounded = g;
@@ -158,19 +159,20 @@ public class MoveFeel
     private readonly Vector3[] safe = new Vector3[4];
     private int safeCount;
     private float safeTimer, stuck;
+    private bool perched; // altında zemin yok ama düşmüyor: bir şeylerin arasında sıkışmış
 
     private void Unstick(bool moving, Vector3 start, float dt)
     {
         float moved = (t.position - start).magnitude;
         stuck = moving && moved < 0.5f * dt ? stuck + dt : 0f;
-        if (Grounded && moved > 1f * dt && (safeTimer += dt) > 0.4f)
+        if (Grounded && !perched && moved > 1f * dt && (safeTimer += dt) > 0.4f)
         {
             safeTimer = 0f;
             if (!Buried()) safe[safeCount++ % safe.Length] = t.position;
         }
         if (stuck < 1f) return;
         stuck = 0f;
-        if (safeCount < safe.Length || !Buried()) return;
+        if (safeCount < safe.Length || !(perched || Buried())) return;
         cc.enabled = false;
         t.position = safe[safeCount % safe.Length]; // en eskisi
         cc.enabled = true;

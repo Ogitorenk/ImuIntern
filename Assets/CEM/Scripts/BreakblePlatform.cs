@@ -16,6 +16,7 @@ public class BreakablePlatform : MonoBehaviour
     public GameObject ghostModel;
     public ParticleSystem breakEffect;
 
+    private readonly System.Collections.Generic.List<GameObject> cracks = new System.Collections.Generic.List<GameObject>();
     private bool isBroken = false;
     private bool isBreaking = false; 
     private float currentBreakTimer = 0f;
@@ -24,6 +25,13 @@ public class BreakablePlatform : MonoBehaviour
 
     void Start()
     {
+        // Çatlak süsleri çarpışmasın (karakter aralarına sıkışıyordu), dal kırılınca da havada kalmasın
+        foreach (Transform t in GetComponentsInChildren<Transform>(true))
+            if (t.name.StartsWith("Crack"))
+            {
+                cracks.Add(t.gameObject);
+                foreach (Collider c in t.GetComponents<Collider>()) c.enabled = false;
+            }
         if (DualRealityManager.Instance != null)
         {
             UpdatePerception(DualRealityManager.Instance.isDonActive);
@@ -118,6 +126,7 @@ public class BreakablePlatform : MonoBehaviour
         if (solidModel != null) solidModel.SetActive(false);
         if (ghostModel != null) ghostModel.SetActive(false);
 
+        foreach (GameObject c in cracks) c.SetActive(false);
         if (breakEffect != null) breakEffect.Play();
 
         currentRespawnTimer = 0f;
@@ -129,6 +138,7 @@ public class BreakablePlatform : MonoBehaviour
         isBroken = false;
         isBreaking = false; 
         currentBreakTimer = 0f;
+        foreach (GameObject c in cracks) c.SetActive(true);
         if (breakEffect != null)
         {
             breakEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
