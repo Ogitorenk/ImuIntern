@@ -65,6 +65,7 @@ public class DialogueManager : MonoBehaviour
     // ESKİ SİSTEM: Otomatik diyaloglar
     public void StartDialogueSequence(List<DialogueLine> dialogueSequence, float typingSpeed, float delayBetweenLines)
     {
+        if (isInteractiveDialogueActive) return;
         if (currentDialogueCoroutine != null) StopCoroutine(currentDialogueCoroutine);
 
         HideAllPanels();
@@ -100,7 +101,7 @@ public class DialogueManager : MonoBehaviour
             activeText.text = "";
             activePanel.SetActive(true);
 
-            foreach (char letter in line.text.ToCharArray())
+            foreach (char letter in Clean(line.text).ToCharArray())
             {
                 activeText.text += letter;
                 yield return new WaitForSeconds(typingSpeed);
@@ -128,11 +129,11 @@ public class DialogueManager : MonoBehaviour
             skipTyping = false;
             continueToNextLine = false;
 
-            foreach (char letter in line.text.ToCharArray())
+            foreach (char letter in Clean(line.text).ToCharArray())
             {
                 if (skipTyping)
                 {
-                    activeText.text = line.text;
+                    activeText.text = Clean(line.text);
                     break;
                 }
                 activeText.text += letter;
@@ -187,6 +188,10 @@ public class DialogueManager : MonoBehaviour
         }
     }
 }
+
+    // Yazı tipinde kıvrık tırnaklar yok, ekranda boşluk çıkıyordu
+    private static string Clean(string s) => s == null ? "" : s
+        .Replace('\u2019', '\'').Replace('\u2018', '\'').Replace('\u201C', '"').Replace('\u201D', '"').Replace("\u2026", "...").Replace('\u2014', '-').Replace('\u2013', '-');
 
     private GameObject GetPanelForCharacter(CharacterType type)
     {

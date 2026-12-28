@@ -213,6 +213,13 @@ public class CombatArenaWaveTrigger : MonoBehaviour
     // ==============================================================================
     // === OYUNCU ÖLDÜĞÜNDE TÜM DALGALI ARENALARI SIFIRLAYAN SİHRİBAZ FONKSİYON ===
     // ==============================================================================
+    /// <summary>Bölünen boss'un yavruları da arenaya sayılsın; yoksa duvarlar erken açılıyordu.</summary>
+    public static void RegisterChild(GameObject parent, GameObject child)
+    {
+        foreach (var arena in allArenas)
+            if (arena != null && arena.spawnedEnemies.Contains(parent)) arena.spawnedEnemies.Add(child);
+    }
+
     public static void ResetAllCombatArenas()
     {
         Debug.Log("<color=yellow>🔄 Oyuncu öldü, tüm aktif dalgalı kapışma arenaları ve düşmanları sıfırlanıyor...</color>");

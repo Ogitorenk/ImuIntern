@@ -164,6 +164,7 @@ public class HonorGate : MonoBehaviour
 
     private IEnumerator OpenDoubleDoorsRoutine()
     {
+        GameAudio.Play("gate", transform.position, 0.9f);
         Quaternion leftStartRot = leftDoorHinge != null ? leftDoorHinge.localRotation : Quaternion.identity;
         Quaternion rightStartRot = rightDoorHinge != null ? rightDoorHinge.localRotation : Quaternion.identity;
 

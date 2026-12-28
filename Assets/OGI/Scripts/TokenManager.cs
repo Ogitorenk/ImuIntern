@@ -73,6 +73,7 @@ public class TokenManager : MonoBehaviour
 
     public void AddToken()
     {
+        GameAudio.PlayUI("token", 0.6f);
         totalTokensCollected++;
 
         // --- SESTİM TAŞIMA: Toplanan yeni token'ı merkezi cüzdana da anlık paslıyoruz kanka ---

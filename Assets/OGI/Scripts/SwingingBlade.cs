@@ -15,6 +15,7 @@ public class SwingingBlade : MonoBehaviour
     private float hitCooldown = 1.0f;
     private float lastHitTime = -10f;
     private float timer = 0f;
+    private bool lastSide = true;
 
     private float initialY;
     private float initialZ;
@@ -37,6 +38,9 @@ public class SwingingBlade : MonoBehaviour
     void Update()
     {
         timer += Time.deltaTime;
+        // Bıçak en alttan geçerken (cos işaret değiştirince) ses
+        bool side = Mathf.Cos(timer * swingSpeed) > 0f;
+        if (side != lastSide) { lastSide = side; GameAudio.Play("blade", bladeColliders[0].bounds.center, 0.5f, 1f, 1f); }
         float currentAngle = startAngle * Mathf.Cos(timer * swingSpeed);
 
         transform.localRotation = Quaternion.Euler(currentAngle, initialY, initialZ);

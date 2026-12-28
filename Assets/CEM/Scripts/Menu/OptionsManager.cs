@@ -64,7 +64,7 @@ public class OptionsManager : MonoBehaviour
     public void SetVolume(float volume)
     {
         // Mixer'da "Master" parametresini kontrol eder (Logaritmik ses ayarı)
-        audioMixer.SetFloat("Master", Mathf.Log10(Mathf.Clamp(volume, 0.0001f, 1f)) * 20);
+        audioMixer.SetFloat("MasterVolume", Mathf.Log10(Mathf.Clamp(volume, 0.0001f, 1f)) * 20);
         PlayerPrefs.SetFloat("MasterVolume", volume);
     }
 

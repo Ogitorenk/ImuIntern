@@ -32,6 +32,7 @@ public class BossSlimeMouse : MonoBehaviour, IDamageable
     private float currentHealth;
     private bool isDead = false;
     private bool isTakingDamage = false;
+    private float nextStaggerTime = 0f;
 
     [Header("Hedef ve Takip")]
     public Transform targetPlayer;
@@ -204,13 +205,14 @@ public class BossSlimeMouse : MonoBehaviour, IDamageable
         direction.y = 0;
         if (direction != Vector3.zero)
         {
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), 0.25f);
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), 1f - Mathf.Exp(-17f * Time.deltaTime));
         }
     }
 
     private IEnumerator TriggerSpecificAttack(bool doHeavy)
     {
         isAttacking = true;
+        AudioManager.PlayEnemy(isDonActive ? "Slime" : "Rat", EnemySoundEvent.Attack, transform.position);
         agent.isStopped = true;
 
         if (doHeavy) yield return StartCoroutine(HeavyAttackRoutine());
@@ -389,16 +391,8 @@ public class BossSlimeMouse : MonoBehaviour, IDamageable
 
     void FindActivePlayer()
     {
-        GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
-        foreach (GameObject p in players)
-        {
-            if (p.activeInHierarchy)
-            {
-                targetPlayer = p.transform;
-                isDonActive = p.name.Contains("Don") || p.GetComponent<DonMovement>() != null;
-                return;
-            }
-        }
+        targetPlayer = DualRealityManager.ActivePlayer;
+        if (targetPlayer != null) isDonActive = targetPlayer.GetComponent<DonMovement>() != null;
     }
 
     void CheckRealityVisibility()
@@ -442,7 +436,16 @@ public class BossSlimeMouse : MonoBehaviour, IDamageable
         }
 
         if (currentHealth <= 0) Die();
-        else StartCoroutine(DamageRoutine());
+        else
+        {
+            AudioManager.PlayEnemy(isDonActive ? "Slime" : "Rat", EnemySoundEvent.Hurt, transform.position);
+            // Her vuruşta sersemleyince boss hiç saldıramıyordu: saldırırken ve 3 sn içinde tekrar sersemlemez
+            if (!isAttacking && Time.time >= nextStaggerTime)
+            {
+                nextStaggerTime = Time.time + 3f;
+                StartCoroutine(DamageRoutine());
+            }
+        }
     }
 
     private IEnumerator DamageRoutine()
@@ -462,6 +465,8 @@ public class BossSlimeMouse : MonoBehaviour, IDamageable
     private void Die()
     {
         isDead = true;
+        StopAllCoroutines();
+        AudioManager.PlayEnemy(isDonActive ? "Slime" : "Rat", EnemySoundEvent.Death, transform.position);
         agent.isStopped = true;
         agent.enabled = false;
 
@@ -495,6 +500,9 @@ public class BossSlimeMouse : MonoBehaviour, IDamageable
             Vector3 spawnPos = new Vector3(transform.position.x + randomSpread.x, transform.position.y, transform.position.z + randomSpread.y);
 
             GameObject cloneGo = Instantiate(gameObject, spawnPos, transform.rotation);
+
+            CombatAreaTrigger.RegisterChild(gameObject, cloneGo);
+            CombatArenaWaveTrigger.RegisterChild(gameObject, cloneGo);
 
             BossSlimeMouse cloneScript = cloneGo.GetComponent<BossSlimeMouse>();
             if (cloneScript != null)

@@ -22,6 +22,8 @@ public class IllusionJumpPad : MonoBehaviour
         // Trigger'a giren Player tagine sahipse
         if (other.CompareTag("Player"))
         {
+            GameAudio.Play("boing", transform.position, 0.7f);
+            Vfx.Dust(transform.position, 0.6f, 8);
             // 1. İhtimal: Çarpan kişi Don Kişot mu?
             DonMovement don = other.GetComponent<DonMovement>();
             if (don != null)

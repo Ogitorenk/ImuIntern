@@ -23,6 +23,12 @@ public class EndingTriggerZone : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         // Oyuncu alana girdiğinde ve geçiş henüz başlamadıysa
+        if (FinalBoss.IsAlive)
+        {
+            if (other.CompareTag(playerTag) && HUDManager.Instance != null) HUDManager.Instance.ShowWarning("The Giant still stands. Defeat it first!");
+            return;
+        }
+
         if (!isTriggered && (other.CompareTag(donTag) || other.CompareTag(sanchoTag) || other.CompareTag(playerTag)))
         {
             isTriggered = true;

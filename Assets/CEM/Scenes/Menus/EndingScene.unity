@@ -156,7 +156,7 @@ MonoBehaviour:
   introSlides:
   - sprite: {fileID: 21300000, guid: d7b4539a7899b4240bdb58daf212a7f6, type: 3}
     dialogueTexts:
-    - With the corrupted knight finally vanquished, the dark shadow over the throne
+    - With the giant windmill finally vanquished, the dark shadow over the throne
       room shattered into pieces.
     - High atop the tallest tower of the fortress, they planted their banner firmly
       against the sky.

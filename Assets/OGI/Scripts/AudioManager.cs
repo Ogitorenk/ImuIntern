@@ -2,8 +2,39 @@ using UnityEngine;
 using UnityEngine.Audio; // Mixer desteði için eklendi kanka
 using System.Collections.Generic;
 
+public enum EnemySoundEvent { Attack, Hurt, Death }
+
+[System.Serializable]
+public class EnemySoundSet
+{
+    public string id;
+    public AudioClip attack, hurt, death;
+    [Range(0f, 1f)] public float volume = 0.7f;
+    [Range(0.3f, 2f)] public float pitch = 1f;
+}
+
 public class AudioManager : MonoBehaviour
 {
+    [Header("--- ENEMY SOUNDS ---")]
+    public EnemySoundSet[] enemySounds = new EnemySoundSet[0];
+
+    public static void PlayEnemy(string id, EnemySoundEvent e, Vector3 position)
+    {
+        // GÃ¶rsel tepki de buradan: bÃ¼tÃ¼n dÃ¼ÅŸmanlar tek yerden geÃ§iyor
+        Vector3 chest = position + Vector3.up;
+        if (e == EnemySoundEvent.Hurt) { Vfx.Hit(chest); GameAudio.Play("hit", chest, 0.7f); }
+        else if (e == EnemySoundEvent.Death) { Vfx.Poof(chest); GameAudio.Play("poof", chest, 0.7f); }
+
+        if (Instance == null) return;
+        foreach (EnemySoundSet s in Instance.enemySounds)
+        {
+            if (s.id != id) continue;
+            AudioClip clip = e == EnemySoundEvent.Attack ? s.attack : e == EnemySoundEvent.Hurt ? s.hurt : s.death;
+            if (clip != null) Instance.PlaySoundWithGroup(clip, position, s.volume, s.pitch * Random.Range(0.93f, 1.07f), 1f);
+            return;
+        }
+    }
+
     public static AudioManager Instance;
 
     // ========================================================
@@ -96,6 +127,7 @@ public class AudioManager : MonoBehaviour
         if (Instance == null)
         {
             Instance = this;
+            transform.SetParent(null); // DontDestroyOnLoad yalnÄ±z kÃ¶k objede Ã§alÄ±ÅŸÄ±r
             DontDestroyOnLoad(gameObject);
 
             loopAudioSource = gameObject.AddComponent<AudioSource>();
@@ -197,7 +229,7 @@ public class AudioManager : MonoBehaviour
     }
 
     // === MÝXER DESTEKLÝ DÝNAMÝK SES ÇALICI (ÇIKISI SFX KANALINA YÖNLENDÝRÝR) ===
-    private void PlaySoundWithGroup(AudioClip clip, Vector3 position, float volume)
+    private void PlaySoundWithGroup(AudioClip clip, Vector3 position, float volume, float pitch = 1f, float spatial = 0f)
     {
         Vector3 targetPos = (position == default && Camera.main != null) ? Camera.main.transform.position : position;
 
@@ -207,10 +239,15 @@ public class AudioManager : MonoBehaviour
         AudioSource audioSource = tempGO.AddComponent<AudioSource>();
         audioSource.clip = clip;
         audioSource.volume = volume;
+        audioSource.pitch = pitch;
+        audioSource.spatialBlend = spatial;
+        audioSource.minDistance = 4f;
+        audioSource.maxDistance = 40f;
+        audioSource.rolloffMode = AudioRolloffMode.Linear;
         if (sfxGroup != null) audioSource.outputAudioMixerGroup = sfxGroup; // Mixer'ýn SFX kanalýna baðlar!
 
         audioSource.Play();
-        Destroy(tempGO, clip.length);
+        Destroy(tempGO, clip.length / pitch);
     }
 
     public void PlayFootstep(string groundTag, Vector3 position)
@@ -231,6 +268,7 @@ public class AudioManager : MonoBehaviour
             {
                 footstepAudioSource.transform.position = position;
                 footstepAudioSource.volume = footstepVolume;
+                footstepAudioSource.pitch = Random.Range(0.92f, 1.08f);
                 footstepAudioSource.PlayOneShot(randomClip);
             }
         }
@@ -242,7 +280,6 @@ public class AudioManager : MonoBehaviour
         {
             footstepAudioSource.Stop();
         }
-        soundCooldowns.Clear();
     }
 
     private float GetVolumeForClip(AudioClip clip)

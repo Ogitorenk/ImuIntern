@@ -86,6 +86,12 @@ public class SanchoCombat : MonoBehaviour
     [Tooltip("Ekranda '5 / 20' yazacak olan TextMeshPro nesnesi")]
     [SerializeField] private TextMeshProUGUI arrowCounterText;
 
+    void Awake()
+    {
+        // Oyun Don ile basliyor, Start o ana kadar calismiyor: uyari ekranda kaliyordu
+        if (noArrowWarningUI != null) noArrowWarningUI.SetActive(false);
+    }
+
     void Start()
     {
         sanchoMovement = GetComponent<SanchoMovement>();
@@ -94,7 +100,6 @@ public class SanchoCombat : MonoBehaviour
         if (meleeWeaponPivot != null) meleeWeaponPivot.SetActive(false);
         if (bowPivot != null) bowPivot.SetActive(false);
 
-        if (noArrowWarningUI != null) noArrowWarningUI.SetActive(false);
 
         if (sanchoData != null)
         {
@@ -246,7 +251,7 @@ public class SanchoCombat : MonoBehaviour
             RaycastHit hit;
             Vector3 targetPoint;
 
-            int layerMask = ~LayerMask.GetMask("Player", "Ignore Raycast");
+            int layerMask = ~LayerMask.GetMask("Player_Don", "Player_Sancho", "Ignore Raycast");
 
             if (Physics.Raycast(ray, out hit, 200f, layerMask))
             {

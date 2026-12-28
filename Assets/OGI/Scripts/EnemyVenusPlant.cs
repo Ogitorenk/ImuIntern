@@ -58,7 +58,7 @@ public class EnemyVenusPlant : MonoBehaviour, IDamageable
         {
             Vector3 direction = (player.position - transform.position).normalized;
             direction.y = 0;
-            if (direction != Vector3.zero) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), 0.05f);
+            if (direction != Vector3.zero) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), 1f - Mathf.Exp(-3f * Time.deltaTime));
 
             if (!isAttacking && Time.time >= lastAttackTime + attackCooldown)
             {
@@ -69,15 +69,7 @@ public class EnemyVenusPlant : MonoBehaviour, IDamageable
 
     void FindActivePlayer()
     {
-        GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
-        foreach (GameObject p in players)
-        {
-            if (p.activeInHierarchy)
-            {
-                player = p.transform;
-                return;
-            }
-        }
+        player = DualRealityManager.ActivePlayer;
     }
 
     private bool isPlayerAlive()
@@ -93,6 +85,7 @@ public class EnemyVenusPlant : MonoBehaviour, IDamageable
     private IEnumerator SpitRoutine()
     {
         isAttacking = true;
+        AudioManager.PlayEnemy("Plant", EnemySoundEvent.Attack, transform.position);
         lastAttackTime = Time.time;
 
         if (animator != null) animator.SetTrigger("Attack");
@@ -154,6 +147,8 @@ public class EnemyVenusPlant : MonoBehaviour, IDamageable
         }
         else
         {
+            StopAllCoroutines();
+            AudioManager.PlayEnemy("Plant", EnemySoundEvent.Hurt, transform.position);
             StartCoroutine(DamageRoutine());
         }
     }
@@ -172,6 +167,8 @@ public class EnemyVenusPlant : MonoBehaviour, IDamageable
     private void Die()
     {
         isDead = true;
+        StopAllCoroutines();
+        AudioManager.PlayEnemy("Plant", EnemySoundEvent.Death, transform.position);
         if (animator != null) animator.SetTrigger("Death");
 
         Collider col = GetComponent<Collider>();

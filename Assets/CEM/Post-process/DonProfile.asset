@@ -73,7 +73,7 @@ MonoBehaviour:
     value: 1
   intensity:
     overrideState: 1
-    value: 0.1
+    value: 0
   size:
     overrideState: 0
     value: 1
@@ -189,16 +189,16 @@ MonoBehaviour:
     value: 0
   saturation:
     overrideState: 1
-    value: 35
+    value: 26
   brightness:
     overrideState: 0
     value: 0
   postExposure:
-    overrideState: 0
-    value: 0
+    overrideState: 1
+    value: 0.15
   contrast:
     overrideState: 1
-    value: 15
+    value: 14
   mixerRedOutRedIn:
     overrideState: 0
     value: 100
@@ -1473,13 +1473,13 @@ MonoBehaviour:
     value: 1
   intensity:
     overrideState: 1
-    value: 3
+    value: 2.4
   threshold:
     overrideState: 1
     value: 0.8
   softKnee:
-    overrideState: 0
-    value: 0.5
+    overrideState: 1
+    value: 0.6
   clamp:
     overrideState: 0
     value: 65472
@@ -1520,13 +1520,13 @@ MonoBehaviour:
     value: 1
   focusDistance:
     overrideState: 1
-    value: 10
+    value: 14
   aperture:
     overrideState: 1
-    value: 2.8
+    value: 9
   focalLength:
     overrideState: 1
-    value: 65
+    value: 50
   kernelSize:
     overrideState: 0
     value: 1
@@ -1548,7 +1548,7 @@ MonoBehaviour:
     value: 1
   shutterAngle:
     overrideState: 1
-    value: 270
+    value: 110
   sampleCount:
     overrideState: 1
     value: 10

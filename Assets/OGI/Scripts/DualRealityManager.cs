@@ -25,9 +25,29 @@ public class DualRealityManager : MonoBehaviour
     private bool isTransitioning = false; // Üst üste geçiş tetiklenmesini önleyen kilit
     // ========================================================
 
+    /// <summary>Kontrol edilen karakter. Düşmanlar her karede tag aramak yerine bunu kullanır.</summary>
+    public static Transform ActivePlayer
+    {
+        get
+        {
+            if (Instance != null)
+            {
+                GameObject c = Instance.isDonActive ? Instance.donQuixote : Instance.sancho;
+                if (c != null && c.activeInHierarchy) return c.transform;
+            }
+            GameObject p = GameObject.FindGameObjectWithTag("Player");
+            return p != null ? p.transform : null;
+        }
+    }
+
     void Awake()
     {
         if (Instance == null) Instance = this;
+
+        // Önceki sahneden yavaş zaman kalmasın
+        DonMovement.isTimePotionActive = false;
+        Time.timeScale = 1f;
+        Time.fixedDeltaTime = 0.02f;
     }
 
     void Start()
@@ -46,7 +66,7 @@ public class DualRealityManager : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Tab) && !isTransitioning)
+        if (Input.GetKeyDown(KeyCode.Tab) && !isTransitioning && Time.timeScale > 0f && !IsActiveCharacterDead())
         {
             if (ZiplinePrefab.isAnyPlayerZiplining)
             {
@@ -100,6 +120,13 @@ public class DualRealityManager : MonoBehaviour
         }
     }
 
+    // Ölürken geçiş yapılırsa karakter kapanıyor ve yeniden doğma yarıda kalıyordu
+    private bool IsActiveCharacterDead()
+    {
+        if (isDonActive) return donQuixote != null && donQuixote.GetComponent<DonMovement>().currentHealth <= 0f;
+        return sancho != null && sancho.GetComponent<SanchoMovement>().currentHealth <= 0f;
+    }
+
     private IEnumerator SwitchWithFadeRoutine(bool toDon)
     {
         isTransitioning = true;
@@ -122,6 +149,7 @@ public class DualRealityManager : MonoBehaviour
         }
 
         SwitchCharacter(toDon);
+        GameAudio.PlayUI("switch_world", 0.45f);
 
         yield return new WaitForSeconds(holdDuration);
 

@@ -32,6 +32,8 @@ public class SlowPotionPickup : MonoBehaviour
         {
             don.slowPotionCount++;
             Debug.Log("<color=cyan>? Don Kiþot Zaman Ýksiri Aldý! Toplam: " + don.slowPotionCount + "</color>");
+            GameAudio.PlayUI("pickup", 0.6f);
+            Vfx.Sparkle(transform.position, new Color(0.5f, 0.7f, 1f));
             Destroy(gameObject);
             return;
         }
@@ -44,6 +46,8 @@ public class SlowPotionPickup : MonoBehaviour
         {
             sancho.slowPotionCount++;
             Debug.Log("<color=cyan>? Sancho Zaman Ýksiri Aldý! Toplam: " + sancho.slowPotionCount + "</color>");
+            GameAudio.PlayUI("pickup", 0.6f);
+            Vfx.Sparkle(transform.position, new Color(0.5f, 0.7f, 1f));
             Destroy(gameObject);
             return;
         }

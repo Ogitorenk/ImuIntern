@@ -15,12 +15,15 @@ public class EnemyRealityVisuals : MonoBehaviour
     void Start()
     {
         enemyMelee = GetComponent<EnemyMelee>();
+        if (DualRealityManager.Instance != null) isDonReality = DualRealityManager.Instance.isDonActive;
         UpdateVisuals();
     }
 
+    public bool IsDonReality => isDonReality;
+
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Tab))
+        if (DualRealityManager.Instance != null && DualRealityManager.Instance.isDonActive != isDonReality)
         {
             isDonReality = !isDonReality;
             UpdateVisuals();

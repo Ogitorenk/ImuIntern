@@ -44,29 +44,103 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd40f1519512ead4c96448cafe5eabb8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  enemySounds:
+  - id: Bandit
+    attack: {fileID: 8300000, guid: 786a6dcc12f3dc345bb4c83673a699da, type: 3}
+    hurt: {fileID: 8300000, guid: 761061aaf863cea4982fe308e4789443, type: 3}
+    death: {fileID: 8300000, guid: c77a7eee4944d6d4a825b28098b90274, type: 3}
+    volume: 0.7
+    pitch: 1
+  - id: Skeleton
+    attack: {fileID: 8300000, guid: 2b12f52dd2f435c4ea379dbdea503655, type: 3}
+    hurt: {fileID: 8300000, guid: d91eec85009d11341bad406473a9eec1, type: 3}
+    death: {fileID: 8300000, guid: 0e2b3aaf50bc97b45ae8cfd1917ef713, type: 3}
+    volume: 0.7
+    pitch: 1
+  - id: Slime
+    attack: {fileID: 8300000, guid: 66b89440e61bf594e8f5bcc36948a887, type: 3}
+    hurt: {fileID: 8300000, guid: b498240bc99d6ee418f1df2bb512dfb6, type: 3}
+    death: {fileID: 8300000, guid: bdc8df6e73d10ac46a4fe7ba4b7bc714, type: 3}
+    volume: 0.7
+    pitch: 1
+  - id: Rat
+    attack: {fileID: 8300000, guid: 3bb93d1cf56344e469482ac808f8a34c, type: 3}
+    hurt: {fileID: 8300000, guid: 8f318b34595dee9408e8a9a2bf896330, type: 3}
+    death: {fileID: 8300000, guid: 950a839ba3a91cf488a53b7d2790a7c0, type: 3}
+    volume: 0.7
+    pitch: 1
+  - id: Bee
+    attack: {fileID: 8300000, guid: 20f2baaea5565d34ebc9aac17e633868, type: 3}
+    hurt: {fileID: 8300000, guid: 6aa9e052479d3bd4685beba347fae10f, type: 3}
+    death: {fileID: 8300000, guid: 7ea154d0e9fbf634e891b8018cda31b6, type: 3}
+    volume: 0.6
+    pitch: 1
+  - id: Dragon
+    attack: {fileID: 8300000, guid: 71c033848568c7042a5096201037a802, type: 3}
+    hurt: {fileID: 8300000, guid: b351f0437e0a1dd4983c9b7201ee339e, type: 3}
+    death: {fileID: 8300000, guid: ce3f4fdf474d0754f914c30e48cc26d2, type: 3}
+    volume: 0.7
+    pitch: 0.6
+  - id: Bat
+    attack: {fileID: 8300000, guid: 71c033848568c7042a5096201037a802, type: 3}
+    hurt: {fileID: 8300000, guid: b351f0437e0a1dd4983c9b7201ee339e, type: 3}
+    death: {fileID: 8300000, guid: ce3f4fdf474d0754f914c30e48cc26d2, type: 3}
+    volume: 0.6
+    pitch: 1
+  - id: Skull
+    attack: {fileID: 8300000, guid: a3bcf49f7e28a6f4a93de17e45dd7848, type: 3}
+    hurt: {fileID: 8300000, guid: d915c7bfed1df1b4f8ed5deae13de45d, type: 3}
+    death: {fileID: 8300000, guid: 77a9e82291a23b643b649801cbe6c5c3, type: 3}
+    volume: 0.7
+    pitch: 1
+  - id: Plant
+    attack: {fileID: 8300000, guid: e6337ddcbea61a9409446cf17692fe81, type: 3}
+    hurt: {fileID: 8300000, guid: b498240bc99d6ee418f1df2bb512dfb6, type: 3}
+    death: {fileID: 8300000, guid: bdc8df6e73d10ac46a4fe7ba4b7bc714, type: 3}
+    volume: 0.6
+    pitch: 0.8
+  - id: Giant
+    attack: {fileID: 8300000, guid: 786a6dcc12f3dc345bb4c83673a699da, type: 3}
+    hurt: {fileID: 8300000, guid: 761061aaf863cea4982fe308e4789443, type: 3}
+    death: {fileID: 8300000, guid: c77a7eee4944d6d4a825b28098b90274, type: 3}
+    volume: 1
+    pitch: 0.5
+  - id: Windmill
+    attack: {fileID: 8300000, guid: addfe741e72dda146b9563dc7f24acd6, type: 3}
+    hurt: {fileID: 8300000, guid: 1e185b03a24c74f4ab285dc4e915e55b, type: 3}
+    death: {fileID: 8300000, guid: 1e185b03a24c74f4ab285dc4e915e55b, type: 3}
+    volume: 0.9
+    pitch: 0.6
   masterGroup: {fileID: 24300002, guid: 3af1aa59dec1b894792ffff6677721bb, type: 2}
   sfxGroup: {fileID: 4475958968998563925, guid: 3af1aa59dec1b894792ffff6677721bb, type: 2}
   footstepDirt:
-  - {fileID: 8300000, guid: ce36184ad5984d048a64bd86141d18a3, type: 3}
-  - {fileID: 8300000, guid: 52d0fa8040584be49a76610628063107, type: 3}
-  - {fileID: 8300000, guid: cacbe5f337a94a14aa86948d9891e001, type: 3}
+  - {fileID: 8300000, guid: 63e283947fec72ada766789156ad32cf, type: 3}
+  - {fileID: 8300000, guid: e57645bd977bd9bfd0952161b37957e7, type: 3}
+  - {fileID: 8300000, guid: e3be552ddf021106f83798a0307ac7f0, type: 3}
+  - {fileID: 8300000, guid: 89eb9d8af6de7dd84f1ca167ef20e5fb, type: 3}
+  - {fileID: 8300000, guid: f923113e488d41697e6f3f40de17b5f4, type: 3}
+  - {fileID: 8300000, guid: 71b040362e29c4109236a43f76d95fd6, type: 3}
   footstepStone:
-  - {fileID: 8300000, guid: 868ddc0e1a9d16d48a8cab42873dd5cf, type: 3}
-  - {fileID: 8300000, guid: 58e9a0b8abd325d419104f948490a3df, type: 3}
-  - {fileID: 8300000, guid: ae0cbe327ebfde2449db86fc7d54b8a5, type: 3}
-  - {fileID: 8300000, guid: 46b34e0e15b3f06479e983506be6f234, type: 3}
+  - {fileID: 8300000, guid: 2b075bec6a7f9130d8ac39072527d82c, type: 3}
+  - {fileID: 8300000, guid: 781a0e950513dbf210e766dc536c6c69, type: 3}
+  - {fileID: 8300000, guid: 0955162a78583ec266e056a79a808377, type: 3}
+  - {fileID: 8300000, guid: 2786244a8ee796c3a5016ac724f528af, type: 3}
+  - {fileID: 8300000, guid: 8ca94e6052a698c2c5890c3df33263c8, type: 3}
+  - {fileID: 8300000, guid: c63fa6e52f677f9569d82eba3b65d11c, type: 3}
   footstepWood:
-  - {fileID: 8300000, guid: 51ed387d4e20056438d9f9382e29abc6, type: 3}
-  - {fileID: 8300000, guid: 46d3141cf03c1d5449c0bb596612b19d, type: 3}
-  - {fileID: 8300000, guid: 09f4de9b05a464e4da47784579e1f566, type: 3}
-  - {fileID: 8300000, guid: f289877efe2f55f4599f5235e775ebde, type: 3}
+  - {fileID: 8300000, guid: 41f987062e94cecf8f11cec7c03a8264, type: 3}
+  - {fileID: 8300000, guid: bb99c23f3af4bc03766623075a523a11, type: 3}
+  - {fileID: 8300000, guid: a4da536b6305d7258747f3f84362ee24, type: 3}
+  - {fileID: 8300000, guid: 999a1b1598d66a929b7a211583fff104, type: 3}
+  - {fileID: 8300000, guid: 8061fdd3e2c50dd09954248cbf3efcb3, type: 3}
+  - {fileID: 8300000, guid: b7414d9ac9ccaad4b0c3726234d44ea5, type: 3}
   footstepVolume: 0.3
-  donJumpSound: {fileID: 8300000, guid: 4047b228bf49b374d82f8a0ec7542b38, type: 3}
-  donJumpVolume: 0.05
-  sanchoJumpSound: {fileID: 8300000, guid: 58a7fbfac18b15e4bbee03c32b78ad96, type: 3}
-  sanchoJumpVolume: 0.05
-  landSound: {fileID: 8300000, guid: becce2ac58acf934d9b4bfdf53e4ac7c, type: 3}
-  landVolume: 0.65
+  donJumpSound: {fileID: 8300000, guid: ae9b5b3472db17a42810429c96619b4c, type: 3}
+  donJumpVolume: 0.35
+  sanchoJumpSound: {fileID: 8300000, guid: ae9b5b3472db17a42810429c96619b4c, type: 3}
+  sanchoJumpVolume: 0.35
+  landSound: {fileID: 8300000, guid: 03df4b9cf57ee704e9f26bfa4f56b2aa, type: 3}
+  landVolume: 0.5
   boxPushSound: {fileID: 8300000, guid: a4ec9f4145a54ea4b86b261d3b4d1643, type: 3}
   boxPushVolume: 0.06
   leverSound: {fileID: 8300000, guid: b38d71afcbd1a614c9070ae080c7c403, type: 3}
@@ -79,20 +153,20 @@ MonoBehaviour:
   donDamageVolume: 0.3
   sanchoDamageSound: {fileID: 8300000, guid: 7791ed07c9418db438334c20432702b8, type: 3}
   sanchoDamageVolume: 1
-  shieldBlockSound: {fileID: 8300000, guid: 98b94813a4e24fe42a8654927c358432, type: 3}
-  shieldBlockVolume: 1
-  dodgeSound: {fileID: 8300000, guid: 61a831a1c4fc9e44196b9d3b151abb77, type: 3}
-  dodgeVolume: 0.8
-  donMeleeSound: {fileID: 8300000, guid: 7068c25e1a891f6478d8d016185b8154, type: 3}
-  donMeleeVolume: 1
-  sanchoMeleeSound: {fileID: 8300000, guid: f71171dd4979e674594fc4549a4abe7b, type: 3}
-  sanchoMeleeVolume: 1
-  lanceThrowSound: {fileID: 8300000, guid: 31e3ab056b9407748acddfdcd01dca45, type: 3}
-  lanceThrowVolume: 1
-  arrowShootSound: {fileID: 8300000, guid: db6820ddf1a27684da61e931d301015d, type: 3}
-  arrowShootVolume: 1
-  drinkPotionSound: {fileID: 8300000, guid: 5a57866149b3a414ab14a9e380e86d3c, type: 3}
-  drinkPotionVolume: 1
+  shieldBlockSound: {fileID: 8300000, guid: 8c1c1853c4639a74c894553b084eab18, type: 3}
+  shieldBlockVolume: 0.55
+  dodgeSound: {fileID: 8300000, guid: 53ecdd42ca9b3a64cabe77c876be09c9, type: 3}
+  dodgeVolume: 0.5
+  donMeleeSound: {fileID: 8300000, guid: 56f4e911dfb20fd43ae426f2514a9441, type: 3}
+  donMeleeVolume: 0.7
+  sanchoMeleeSound: {fileID: 8300000, guid: 759a3823b3dcb184a8766bd5676335b2, type: 3}
+  sanchoMeleeVolume: 0.7
+  lanceThrowSound: {fileID: 8300000, guid: ec40bfd5a41593140b6cbd489e4ddad6, type: 3}
+  lanceThrowVolume: 0.8
+  arrowShootSound: {fileID: 8300000, guid: 58593d15151faff4aa96341ac92a669e, type: 3}
+  arrowShootVolume: 0.7
+  drinkPotionSound: {fileID: 8300000, guid: 797ebb9a32b9ecb4b95006d57cf7c9cd, type: 3}
+  drinkPotionVolume: 0.7
   donDeathSound: {fileID: 8300000, guid: affa922b39943a145a107c06da67555e, type: 3}
   donDeathVolume: 1
   sanchoDeathSound: {fileID: 8300000, guid: 25f6c770b6054a044976a3d948e052db, type: 3}

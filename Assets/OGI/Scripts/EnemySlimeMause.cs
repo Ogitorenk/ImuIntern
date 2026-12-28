@@ -122,7 +122,7 @@ public class EnemySlimeMouse : MonoBehaviour, IDamageable
             direction.y = 0;
             if (direction != Vector3.zero)
             {
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), 0.15f);
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), 1f - Mathf.Exp(-9f * Time.deltaTime));
             }
 
             if (Time.time >= lastAttackTime + attackCooldown)
@@ -146,18 +146,8 @@ public class EnemySlimeMouse : MonoBehaviour, IDamageable
 
     void FindActivePlayer()
     {
-        GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
-        foreach (GameObject p in players)
-        {
-            if (p.activeInHierarchy)
-            {
-                targetPlayer = p.transform;
-
-                // Karakterin adına göre gerçekliği belirliyoruz (Don mu Sancho mu?)
-                isDonActive = p.name.Contains("Don") || p.GetComponent<DonMovement>() != null;
-                return;
-            }
-        }
+        targetPlayer = DualRealityManager.ActivePlayer;
+        if (targetPlayer != null) isDonActive = targetPlayer.GetComponent<DonMovement>() != null;
     }
 
     // Gerçekliğe göre hangi modelin görüneceğini ayarlar
@@ -196,6 +186,7 @@ public class EnemySlimeMouse : MonoBehaviour, IDamageable
     private IEnumerator AttackRoutine()
     {
         isAttacking = true;
+        AudioManager.PlayEnemy(isDonActive ? "Slime" : "Rat", EnemySoundEvent.Attack, transform.position);
         lastAttackTime = Time.time;
 
         // Aktif olan modele göre ilgili animatörü tetikle
@@ -239,6 +230,8 @@ public class EnemySlimeMouse : MonoBehaviour, IDamageable
         }
         else
         {
+            StopAllCoroutines();
+            AudioManager.PlayEnemy(isDonActive ? "Slime" : "Rat", EnemySoundEvent.Hurt, transform.position);
             StartCoroutine(DamageRoutine());
         }
     }
@@ -264,6 +257,8 @@ public class EnemySlimeMouse : MonoBehaviour, IDamageable
     private void Die()
     {
         isDead = true;
+        StopAllCoroutines();
+        AudioManager.PlayEnemy(isDonActive ? "Slime" : "Rat", EnemySoundEvent.Death, transform.position);
         agent.isStopped = true;
         agent.enabled = false;
 

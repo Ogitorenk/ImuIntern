@@ -147,6 +147,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
     public GameObject crosshairUI;
 
     private CharacterController controller;
+    private Vector3 spawnPosition;
     private Transform cam;
     private Animator animator;
     [HideInInspector] public bool isZiplining = false;
@@ -157,8 +158,11 @@ public class SanchoMovement : MonoBehaviour, IDamageable
     void Start()
     {
         controller = GetComponent<CharacterController>();
+        spawnPosition = transform.position;
         cam = Camera.main.transform;
         animator = GetComponentInChildren<Animator>();
+        // Adım olayını iletir; bazı sahnelerde eksikti ve ayak sesi hiç çalmıyordu
+        if (animator != null && animator.GetComponent<CharacterAudioBridge>() == null) animator.gameObject.AddComponent<CharacterAudioBridge>();
 
         // Savaş scriptini otomatik bul
         sanchoCombat = GetComponent<SanchoCombat>();
@@ -459,6 +463,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
         {
             // --- SES ENTEGRASYONU ---
             if (AudioManager.Instance != null) AudioManager.Instance.PlaySound(AudioManager.Instance.landSound, transform.position);
+            Vfx.Dust(groundCheck.position, 0.4f, 7);
 
             if (animator != null) animator.SetTrigger("Land");
             landStunTimer = landStunDuration;
@@ -833,7 +838,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
 
         velocity = Vector3.zero;
 
-        Vector3 respawnPos = CheckpointManager.Instance.GetLastCheckpoint();
+        Vector3 respawnPos = CheckpointManager.Instance != null ? CheckpointManager.Instance.GetLastCheckpoint() : spawnPosition;
 
         controller.enabled = false;
         transform.position = respawnPos;
@@ -936,7 +941,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
                 HUDManager.Instance.UpdateSanchoPotions(healthPotionCount, slowPotionCount);
             }
 
-            StartCoroutine(SlowTimeRoutine());
+            (DualRealityManager.Instance != null ? (MonoBehaviour)DualRealityManager.Instance : this).StartCoroutine(SlowTimeRoutine());
             Debug.Log("⏳ Sancho Zaman İksiri İçti! Kalan İksir: " + slowPotionCount);
         }
 

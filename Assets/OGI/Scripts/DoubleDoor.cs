@@ -57,6 +57,7 @@ public class DoubleDoor : MonoBehaviour
         if (!isOpen)
         {
             StopAllCoroutines();
+            GameAudio.Play("door", transform.position, 0.8f);
             StartCoroutine(MoveDoors(leftOpenRot, rightOpenRot));
             isOpen = true;
             Debug.Log("<color=cyan>🚪 Kapılar açılıyor...</color>");
@@ -69,6 +70,7 @@ public class DoubleDoor : MonoBehaviour
         if (isOpen)
         {
             StopAllCoroutines();
+            GameAudio.Play("door", transform.position, 0.8f);
             StartCoroutine(MoveDoors(leftClosedRot, rightClosedRot));
             isOpen = false;
             Debug.Log("<color=cyan>🚪 Kapılar kapanıyor...</color>");

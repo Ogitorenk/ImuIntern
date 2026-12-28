@@ -30,6 +30,10 @@ public class EnemyFlying : MonoBehaviour, IDamageable
     public float attackHitDelay = 0.4f;
 
     private bool isAttacking = false;
+
+    [Header("Sesler (AudioManager enemySounds id)")]
+    public string donSoundId = "Dragon";
+    public string sanchoSoundId = "Bee";
     private float lastAttackTime = 0f;
 
     [Header("Çift Gerçeklik (Modeller)")]
@@ -137,20 +141,13 @@ public class EnemyFlying : MonoBehaviour, IDamageable
 
     void FindActivePlayer()
     {
-        GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
-        foreach (GameObject p in players)
-        {
-            if (p.activeInHierarchy)
-            {
-                player = p.transform;
-                return;
-            }
-        }
+        player = DualRealityManager.ActivePlayer;
     }
 
     private IEnumerator AttackRoutine()
     {
         isAttacking = true;
+        AudioManager.PlayEnemy(beeModel != null && beeModel.activeSelf ? sanchoSoundId : donSoundId, EnemySoundEvent.Attack, transform.position);
         lastAttackTime = Time.time;
 
         TriggerAnim("Attack");
@@ -188,6 +185,8 @@ public class EnemyFlying : MonoBehaviour, IDamageable
         }
         else
         {
+            StopAllCoroutines();
+            AudioManager.PlayEnemy(beeModel != null && beeModel.activeSelf ? sanchoSoundId : donSoundId, EnemySoundEvent.Hurt, transform.position);
             StartCoroutine(DamageRoutine());
         }
     }
@@ -210,6 +209,9 @@ public class EnemyFlying : MonoBehaviour, IDamageable
     private void Die()
     {
         isDead = true;
+        StopAllCoroutines();
+        AudioManager.PlayEnemy(beeModel != null && beeModel.activeSelf ? sanchoSoundId : donSoundId, EnemySoundEvent.Death, transform.position);
+        Destroy(gameObject, 6f); // zemine hiç değmezse (boşluk, çatı) arena sonsuza dek kilitli kalıyordu
         rb.velocity = Vector3.zero;
 
         rb.useGravity = true;

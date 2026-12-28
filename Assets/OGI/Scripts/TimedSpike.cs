@@ -55,6 +55,7 @@ public class TimedSpike : MonoBehaviour
         while (true)
         {
             yield return new WaitForSeconds(downTime);
+            GameAudio.Play("spike", transform.position, 0.45f);
             isUp = true; // Dikeni çýkar
             yield return new WaitForSeconds(upTime);
             isUp = false; // Dikeni indir

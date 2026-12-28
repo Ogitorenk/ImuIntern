@@ -31,6 +31,8 @@ public class LevelSwitchManager : MonoBehaviour
 
     private void SwitchCharacter(bool switchToDon)
     {
+        if (HUDManager.Instance != null) HUDManager.Instance.SwitchHUD(switchToDon);
+
         if (switchToDon)
         {
             donMovement.isControlled = true;

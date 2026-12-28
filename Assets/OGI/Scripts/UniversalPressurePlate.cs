@@ -139,6 +139,7 @@ public class UniversalPressurePlate : MonoBehaviour
     private void Press()
     {
         isPressed = true;
+        GameAudio.Play("plate", transform.position, 0.7f);
         if (mode == PlateMode.TriggerOnce && hasTriggered) return;
 
         hasTriggered = true;
