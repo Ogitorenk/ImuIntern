@@ -1049,14 +1049,19 @@ public class DonMovement : MonoBehaviour, IDamageable
         if (animator != null) animator.SetTrigger("LanceCatch");
     }
 
+    private IEnumerator PassThrough(Collider[] parts, float time)
+    {
+        foreach (Collider c in parts) if (c != null) Physics.IgnoreCollision(controller, c, true);
+        yield return new WaitForSeconds(time);
+        foreach (Collider c in parts) if (c != null) Physics.IgnoreCollision(controller, c, false);
+    }
+
     void DetachAndJump()
     {
-        Vector3 forwardDir = transform.forward;
+        Collider[] lance = latchedLance != null ? latchedLance.GetComponentsInChildren<Collider>() : new Collider[0];
 
         isLatched = false;
         latchedLance = null;
-        transform.position += forwardDir * lanceGhostForwardOffset;
-        controller.enabled = true;
 
         float h = Input.GetAxisRaw("Horizontal");
         float v = Input.GetAxisRaw("Vertical");
@@ -1064,6 +1069,12 @@ public class DonMovement : MonoBehaviour, IDamageable
         Vector3 jumpDir = (inputDir.magnitude >= 0.1f) ?
             Quaternion.Euler(0f, Mathf.Atan2(inputDir.x, inputDir.z) * Mathf.Rad2Deg + cam.eulerAngles.y, 0f) * Vector3.forward :
             cam.forward;
+
+        // Asılıyken yüzü duvar boyunca bakar; atlanan tarafa dönük çıksın
+        Vector3 forwardDir = Vector3.Dot(transform.forward, jumpDir) < 0f ? -transform.forward : transform.forward;
+        transform.position += forwardDir * lanceGhostForwardOffset;
+        controller.enabled = true;
+        StartCoroutine(PassThrough(lance, 0.6f)); // kendi mızrağına kafa atıp düşmesin
 
         jumpDir.y = 0.5f;
 
