@@ -35,7 +35,7 @@ public class SettingsManager : MonoBehaviour
     {
         if (resolutionDropdown == null) return;
 
-        resolutions = Screen.resolutions;
+        resolutions = ResolutionList.Get();
         resolutionDropdown.ClearOptions();
 
         List<string> options = new List<string>();

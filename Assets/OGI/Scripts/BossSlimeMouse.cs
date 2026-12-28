@@ -84,6 +84,8 @@ public class BossSlimeMouse : MonoBehaviour, IDamageable
     void Start()
     {
         currentHealth = maxHealth;
+        attackDamage *= 1.25f;
+        attackCooldown *= 0.7f;
         agent = GetComponent<NavMeshAgent>();
 
         // === BOSS SCALE AYARI ===

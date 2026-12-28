@@ -30,6 +30,7 @@ public class DualRealityManager : MonoBehaviour
     {
         get
         {
+            if (TwinRoom.Instance != null) return TwinRoom.Instance.EnemyTarget;
             if (Instance != null)
             {
                 GameObject c = Instance.isDonActive ? Instance.donQuixote : Instance.sancho;

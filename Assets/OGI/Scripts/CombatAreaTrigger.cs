@@ -42,6 +42,8 @@ public class CombatAreaTrigger : MonoBehaviour
     private bool hasTriggered = false;
     private List<GameObject> spawnedEnemies = new List<GameObject>();
     private bool arenaActive = false;
+    /// <summary>Dövüş kazanıldı mı? Kazanılan arena ölünce tekrar başlamaz.</summary>
+    public bool IsCleared { get; private set; }
 
     private Dictionary<GameObject, int> originalWallLayers = new Dictionary<GameObject, int>();
 
@@ -141,6 +143,7 @@ public class CombatAreaTrigger : MonoBehaviour
     private void EndCombatArena()
     {
         arenaActive = false;
+        IsCleared = true;
         Debug.Log("<color=green>✅ DÖVÜŞ BİTTİ! Tüm düşmanlar temizlendi, duvarlar açılıyor!</color>");
         ToggleWalls(false);
 
@@ -201,7 +204,7 @@ public class CombatAreaTrigger : MonoBehaviour
             if (arena != null)
             {
                 // 1. Eğer kapışma bitmediyse ve aktifse (veya hasTriggered olduysa)
-                if (arena.hasTriggered)
+                if (arena.hasTriggered && !arena.IsCleared)
                 {
                     // Doğmuş olan ve hayatta kalan tüm düşmanları sahneden kazı kanka
                     for (int i = arena.spawnedEnemies.Count - 1; i >= 0; i--)

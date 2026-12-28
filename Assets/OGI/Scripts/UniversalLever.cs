@@ -40,7 +40,10 @@ public class UniversalLever : MonoBehaviour
         if (Input.GetKeyDown(interactionKey))
         {
             // F'ye basıldıktan sonra oyuncu menzildeyse ve animasyon kilitli değilse çalıştır kanka:
-            if (playerInRange && !isAnimating)
+            bool sanchoHere = playerInRange && sancho != null && sancho.isActiveAndEnabled && sancho.isControlled;
+            if (!sanchoHere && don != null && don.isActiveAndEnabled && don.isControlled && HUDManager.Instance != null)
+                HUDManager.Instance.ShowWarning("Only Sancho can pull levers!");
+            if (sanchoHere && !isAnimating)
             {
                 if (!isPulled)
                 {
@@ -143,19 +146,21 @@ public class UniversalLever : MonoBehaviour
         isAnimating = false; // Animasyon bitti, tekrar etkileşime girilebilir
     }
 
+    // Şalterleri sadece Sancho çeker; Don gelirse uyarı çıkar
+    private SanchoMovement sancho;
+    private DonMovement don;
+
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player") || other.transform.root.CompareTag("Player"))
-        {
-            playerInRange = true;
-        }
+        SanchoMovement s = other.GetComponentInParent<SanchoMovement>();
+        DonMovement d = other.GetComponentInParent<DonMovement>();
+        if (s != null) { sancho = s; playerInRange = true; }
+        if (d != null) don = d;
     }
 
     private void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Player") || other.transform.root.CompareTag("Player"))
-        {
-            playerInRange = false;
-        }
+        if (other.GetComponentInParent<SanchoMovement>() != null) { sancho = null; playerInRange = false; }
+        if (other.GetComponentInParent<DonMovement>() != null) don = null;
     }
 }

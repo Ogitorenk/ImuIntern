@@ -169,6 +169,7 @@ public class DonMovement : MonoBehaviour, IDamageable
     public float zoomSpeed = 10f;
     private float currentOffsetX = 0f;
     private float currentOffsetY = 0f;
+    private float aimBlend;
 
     private float[] baseOffsetX = new float[3];
     private float[] baseOffsetY = new float[3];
@@ -195,6 +196,8 @@ public class DonMovement : MonoBehaviour, IDamageable
     private float shiftPressTimer = 0f;
 
     private CharacterController controller;
+    private MoveFeel feel;
+    private float latchBuffer;
     private Vector3 spawnPosition;
     private Transform cam;
     private Transform camTransform; // Güvenlik amacıyla önlem
@@ -214,6 +217,14 @@ public class DonMovement : MonoBehaviour, IDamageable
         // Adım olayını iletir; bazı sahnelerde eksikti ve ayak sesi hiç çalmıyordu
         if (animator != null && animator.GetComponent<CharacterAudioBridge>() == null) animator.gameObject.AddComponent<CharacterAudioBridge>();
         donCombat = GetComponent<DonCombat>();
+
+        // Kapsül iki kat ölçekle 4 metre boyundaydı, her yere takılıyordu
+        normalHeight = 1.15f;
+        dashDuration = Mathf.Min(dashDuration, 0.45f);
+        latchRadius = Mathf.Max(latchRadius, 4.5f);
+        feel = new MoveFeel(controller, animator != null ? animator.transform : null, "World_Sancho");
+        groundMask = feel.Mask;
+        MoveFeel.TuneCamera(normalCamera, transform);
 
         currentHealth = maxHealth;
         currentStamina = maxStamina; // Stamina full başlasın kanka
@@ -386,8 +397,9 @@ public class DonMovement : MonoBehaviour, IDamageable
         if (isZiplining && isControlled && Input.GetButtonDown("Jump") && currentHealth > 0)
         {
             isZiplining = false;
-            velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            velocity.y = MoveFeel.JumpSpeed(jumpHeight);
             jumpCount = 1;
+            feel.Jumped();
 
             // --- SES ENTEGRASYONU (DON ZIPLAMA SESİNE BAĞLANDI) ---
             if (AudioManager.Instance != null) AudioManager.Instance.PlaySound(AudioManager.Instance.donJumpSound, transform.position);
@@ -395,7 +407,9 @@ public class DonMovement : MonoBehaviour, IDamageable
             if (animator != null) animator.SetTrigger("Jump");
         }
 
-        if (isControlled && Input.GetKeyDown(KeyCode.F) && !isDrinking && currentHealth > 0)
+        // F biraz erken basılsa da menzile girince tutunur
+        latchBuffer = isControlled && Input.GetKeyDown(KeyCode.F) ? 0.35f : latchBuffer - Time.unscaledDeltaTime;
+        if (latchBuffer > 0f && isControlled && !isDrinking && currentHealth > 0)
         {
             CheckForLanceLatch();
         }
@@ -520,7 +534,7 @@ public class DonMovement : MonoBehaviour, IDamageable
             if (isCrawling) currentSpeed = crawlSpeed;
             else if (isCrouching) currentSpeed = crouchSpeed;
             else if (isWalking) currentSpeed = walkSpeed;
-            else if (isControlled && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) && !isCrouchToggled && isGrounded) currentSpeed = sprintSpeed;
+            else if (feel.KeepSprint(isControlled && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) && !isCrouchToggled)) currentSpeed = sprintSpeed;
             else currentSpeed = speed;
 
             if (isTimePotionActive)
@@ -589,10 +603,13 @@ public class DonMovement : MonoBehaviour, IDamageable
 
         if (normalCamera != null)
         {
-            normalCamera.m_Lens.FieldOfView = Mathf.Lerp(normalCamera.m_Lens.FieldOfView, targetFOV, Time.deltaTime * zoomSpeed);
-
-            currentOffsetX = Mathf.Lerp(currentOffsetX, targetOffsetX, Time.deltaTime * zoomSpeed);
-            currentOffsetY = Mathf.Lerp(currentOffsetY, targetOffsetY, Time.deltaTime * zoomSpeed);
+            // Sabit sürede biter; eskisi uzun kuyruklu olduğu için nişan aşağı kayıyordu
+            aimBlend = Mathf.MoveTowards(aimBlend, targetFOV < normalFOV ? 1f : 0f, Time.unscaledDeltaTime / 0.16f);
+            float e = aimBlend * aimBlend * (3f - 2f * aimBlend);
+            normalCamera.m_Lens.FieldOfView = Mathf.Lerp(normalFOV, aimFOV, e);
+            currentOffsetX = aimOffsetX * e;
+            currentOffsetY = aimOffsetY * e;
+            MoveFeel.AimCamera(normalCamera, e);
 
             for (int i = 0; i < 3; i++)
             {
@@ -608,11 +625,12 @@ public class DonMovement : MonoBehaviour, IDamageable
         }
 
         wasGrounded = isGrounded;
-        isGrounded = Physics.CheckSphere(groundCheck.position, groundDistance, groundMask);
+        float impact = velocity.y;
+        isGrounded = feel.CheckGround(velocity.y);
 
         if (!isGrounded && velocity.y < 0)
         {
-            isNearGround = Physics.Raycast(groundCheck.position, Vector3.down, nearGroundDistance, groundMask);
+            isNearGround = Physics.Raycast(groundCheck.position, Vector3.down, nearGroundDistance, groundMask, QueryTriggerInteraction.Ignore);
         }
         else
         {
@@ -626,7 +644,7 @@ public class DonMovement : MonoBehaviour, IDamageable
             Vfx.Dust(groundCheck.position, 0.4f, 7);
 
             if (animator != null) animator.SetTrigger("Land");
-            landStunTimer = landStunDuration;
+            feel.Landed(impact); // kilitleme yok, sadece yaylanma
         }
 
         if (isZiplining)
@@ -638,21 +656,16 @@ public class DonMovement : MonoBehaviour, IDamageable
         }
         else
         {
-            // ==============================================================================
-            // === GÜNCELLENDİ: RAMPA VE MERDİVENLERDEN AŞAĞI İNERKEN YAPIŞMA SİHRİ ===
-            // ==============================================================================
-            if (isGrounded && velocity.y < 0)
+            if (isGrounded && velocity.y <= 0f)
             {
-                // Karakter merdivenlerden aşağı inerken kaymasın/uçmasın diye dikey yapışma kuvvetini -8f yaptık kanka!
-                velocity.y = -8f;
-                velocity.x = 0f;
-                velocity.z = 0f;
+                velocity = new Vector3(0f, -2f, 0f); // merdivene yapışmayı MoveFeel yapıyor
                 jumpCount = 0;
                 if (animator != null) animator.ResetTrigger("Jump");
             }
             else if (!isGrounded && jumpCount == 0)
             {
-                jumpCount = maxJumps;
+                if (wasGrounded && velocity.y < 0f) velocity.y = 0f; // kenardan çıkınca taş gibi düşmesin
+                if (!feel.CanGroundJump) jumpCount = maxJumps;
             }
         }
 
@@ -665,7 +678,7 @@ public class DonMovement : MonoBehaviour, IDamageable
                 dashTimer -= Time.deltaTime;
                 if (dashTimer <= 0)
                 {
-                    isDashing = false;
+                    EndDash();
                 }
                 else
                 {
@@ -723,7 +736,7 @@ public class DonMovement : MonoBehaviour, IDamageable
                         transform.rotation = Quaternion.Euler(0, yawCamera, 0);
                         referenceYaw = yawCamera;
                     }
-                    else if ((isControlled && Mathf.Abs(Input.GetAxis("Mouse X")) > 0.01f) || inputDir.magnitude < 0.1f)
+                    else // kamera nereye bakıyorsa ileri orası
                     {
                         referenceYaw = cam.eulerAngles.y;
                     }
@@ -742,7 +755,7 @@ public class DonMovement : MonoBehaviour, IDamageable
                             transform.rotation = Quaternion.Euler(0f, angle, 0f);
 
                             Vector3 moveDir = Quaternion.Euler(0f, targetAngle, 0f) * Vector3.forward;
-                            if (controller.enabled) controller.Move(moveDir.normalized * currentSpeed * Time.deltaTime);
+                            feel.Wish(moveDir.normalized * currentSpeed);
                         }
                     }
                 }
@@ -764,7 +777,7 @@ public class DonMovement : MonoBehaviour, IDamageable
                         float targetAngle = Mathf.Atan2(horizontal, vertical) * Mathf.Rad2Deg + trueYaw;
                         Vector3 moveDir = Quaternion.Euler(0f, targetAngle, 0f) * Vector3.forward;
 
-                        if (controller.enabled) controller.Move(moveDir.normalized * (currentSpeed * 0.6f) * Time.deltaTime);
+                        feel.Wish(moveDir.normalized * (currentSpeed * 0.6f));
                     }
                 }
             }
@@ -802,10 +815,11 @@ public class DonMovement : MonoBehaviour, IDamageable
             }
         }
 
-        if (isControlled && Input.GetButtonDown("Jump") && jumpCount < maxJumps && !isDashing && !isDodging && landStunTimer <= 0 && !isZiplining && !isDrinking && !isCrouchToggled && !isAttacking && !isBlocking && currentHealth > 0)
+        if (feel.WantsJump(isControlled && Input.GetButtonDown("Jump")) && isControlled && jumpCount < maxJumps && !isDashing && !isDodging && !isZiplining && !isDrinking && !isCrouchToggled && !isAttacking && !isBlocking && currentHealth > 0)
         {
-            velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            velocity = new Vector3(0f, MoveFeel.JumpSpeed(jumpHeight), 0f);
             jumpCount++;
+            feel.Jumped();
 
             // --- SES ENTEGRASYONU (DON ZIPLAMA SESİNE BAĞLANDI) ---
             if (AudioManager.Instance != null) AudioManager.Instance.PlaySound(AudioManager.Instance.donJumpSound, transform.position);
@@ -818,24 +832,9 @@ public class DonMovement : MonoBehaviour, IDamageable
             velocity.y *= jumpCutMultiplier;
         }
 
-        if (!isZiplining && currentHealth > 0)
-        {
-            if (velocity.y < 0)
-            {
-                velocity.y += gravity * fallMultiplier * Time.deltaTime;
-            }
-            else
-            {
-                velocity.y += gravity * Time.deltaTime;
-            }
-
-            if (velocity.y < terminalVelocity)
-            {
-                velocity.y = terminalVelocity;
-            }
-
-            if (controller.enabled) controller.Move(velocity * Time.deltaTime);
-        }
+        if (isDashing || isDodging || isZiplining || currentHealth <= 0) feel.Stop();
+        if (!isZiplining && currentHealth > 0) feel.Move(ref velocity, Time.deltaTime);
+        feel.Animate(Time.deltaTime);
     }
 
     // ==============================================================================
@@ -906,29 +905,44 @@ public class DonMovement : MonoBehaviour, IDamageable
 
     void OnControllerColliderHit(ControllerColliderHit hit)
     {
-        if (isDashing && hit.gameObject.CompareTag("BreakableWall"))
+        if (feel != null) feel.OnHit(hit);
+        if (!isDashing) return;
+
+        Transform wall = hit.transform;
+        while (wall != null && !wall.CompareTag("BreakableWall")) wall = wall.parent;
+        if (wall == null)
         {
-            if (wallBreakEffect != null) Instantiate(wallBreakEffect, hit.point, Quaternion.LookRotation(hit.normal));
-            Destroy(hit.gameObject);
+            // Sağlam duvara toslayınca da koşu bitsin
+            if (hit.normal.y < 0.3f && Vector3.Dot(hit.moveDirection, -hit.normal) > 0.75f) EndDash();
+            return;
+        }
 
-            if (AudioManager.Instance != null) AudioManager.Instance.PlaySound(AudioManager.Instance.leverSound, hit.point);
+        if (wallBreakEffect != null) Instantiate(wallBreakEffect, hit.point, Quaternion.LookRotation(hit.normal));
+        Vfx.Rubble(hit.point, 2.2f);
+        GameAudio.Play("mill_break", hit.point, 0.9f);
+        Destroy(wall.gameObject);
+        EndDash();
+    }
 
-            isDashing = false;
-            dashTimer = 0f;
+    private void EndDash()
+    {
+        isDashing = false;
+        dashTimer = 0f;
+        if (feel != null) feel.Stop();
+        if (animator != null)
+        {
+            animator.ResetTrigger("Dash");
+            animator.SetBool("isDashing", false);
+            animator.CrossFadeInFixedTime("Locomotion", 0.12f, 0);
         }
     }
 
     void CheckForLanceLatch()
     {
-        Collider[] hitColliders = Physics.OverlapSphere(transform.position, latchRadius);
-        foreach (var hitCollider in hitColliders)
-        {
-            if (hitCollider.CompareTag("Lance"))
-            {
-                LatchOntoLance(hitCollider.transform);
-                break;
-            }
-        }
+        if (LanceObj.Current == null || !LanceObj.Current.isStuck) return;
+        if (LanceObj.Current.DistanceTo(transform.position + Vector3.up) > latchRadius) return;
+        latchBuffer = 0f;
+        LatchOntoLance(LanceObj.Current.transform);
     }
 
     void SetAimMode(bool aiming)
@@ -968,20 +982,7 @@ public class DonMovement : MonoBehaviour, IDamageable
 
     void ThrowLance()
     {
-        Ray ray = Camera.main.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
-        RaycastHit hit;
-        Vector3 targetPoint;
-
-        int layerMask = ~LayerMask.GetMask("Player_Don", "Player_Sancho", "Ignore Raycast");
-
-        if (Physics.Raycast(ray, out hit, 300f, layerMask))
-        {
-            targetPoint = hit.point;
-        }
-        else
-        {
-            targetPoint = ray.GetPoint(300f);
-        }
+        Vector3 targetPoint = LanceObj.AimPoint(Camera.main.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0)));
 
         Vector3 spawnPos = transform.position + Vector3.up * 1.5f + transform.forward * 0.5f;
         GameObject newLance = Instantiate(lancePrefab, spawnPos, Quaternion.identity);
@@ -995,6 +996,7 @@ public class DonMovement : MonoBehaviour, IDamageable
         if (lanceRb != null)
         {
             lanceRb.velocity = flightDirection * throwForce;
+            newLance.GetComponent<LanceObj>().Launch(flightDirection);
         }
 
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySound(AudioManager.Instance.lanceThrowSound, spawnPos);
@@ -1057,6 +1059,7 @@ public class DonMovement : MonoBehaviour, IDamageable
 
         velocity = jumpDir.normalized * Mathf.Sqrt(jumpHeight * -2f * gravity) * lanceJumpMultiplier;
         jumpCount = 1;
+        feel.Jumped();
 
         // --- SES ENTEGRASYONU (DON ZIPLAMA SESİNE BAĞLANDI) ---
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySound(AudioManager.Instance.donJumpSound, transform.position);
@@ -1107,13 +1110,12 @@ public class DonMovement : MonoBehaviour, IDamageable
         }
 
         currentHealth -= damageAmount;
-        iFrames = 1f;
+        iFrames = 0.8f;
 
         isDashing = false;
         isDodging = false;
 
-        velocity.y = 5f;
-        isGrounded = false;
+        HitFeedback.Play(transform, currentHealth / maxHealth);
 
         // --- GÜNCELLENDİ: AKILLI HASAR VE ÖLÜM SES SİSTEMİ BAĞLANTISI ---
         if (AudioManager.Instance != null)
@@ -1197,6 +1199,7 @@ public class DonMovement : MonoBehaviour, IDamageable
         velocity = Vector3.zero;
 
         Vector3 respawnPos = CheckpointManager.Instance != null ? CheckpointManager.Instance.GetLastCheckpoint() : spawnPosition;
+        if (TwinRoom.Instance != null) respawnPos = TwinRoom.Instance.DonSpawn;
         controller.enabled = false;
         transform.position = respawnPos;
         controller.Move(Vector3.zero);
@@ -1317,8 +1320,9 @@ public class DonMovement : MonoBehaviour, IDamageable
 
     public void ExternalJump(float bounceHeight)
     {
-        velocity.y = Mathf.Sqrt(bounceHeight * -2f * gravity);
+        velocity.y = MoveFeel.JumpSpeed(bounceHeight);
         jumpCount = 1;
+        if (feel != null) feel.Jumped();
 
         // --- SES ENTEGRASYONU (DON ZIPLAMA SESİNE BAĞLANDI) ---
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySound(AudioManager.Instance.donJumpSound, transform.position);

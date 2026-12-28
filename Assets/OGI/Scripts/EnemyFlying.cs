@@ -30,6 +30,7 @@ public class EnemyFlying : MonoBehaviour, IDamageable
     public float attackHitDelay = 0.4f;
 
     private bool isAttacking = false;
+    private float nextStagger;
 
     [Header("Sesler (AudioManager enemySounds id)")]
     public string donSoundId = "Dragon";
@@ -52,6 +53,9 @@ public class EnemyFlying : MonoBehaviour, IDamageable
     {
         currentHealth = maxHealth;
         rb = GetComponent<Rigidbody>();
+        flySpeed *= 1.5f;
+        attackDamage *= 1.4f;
+        attackCooldown *= 0.5f;
 
         rb.useGravity = false;
         rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
@@ -168,7 +172,7 @@ public class EnemyFlying : MonoBehaviour, IDamageable
             }
         }
 
-        yield return new WaitForSeconds(1.5f - attackHitDelay);
+        yield return new WaitForSeconds(Mathf.Max(0.2f, 0.9f - attackHitDelay));
         isAttacking = false;
     }
 
@@ -185,6 +189,9 @@ public class EnemyFlying : MonoBehaviour, IDamageable
         }
         else
         {
+            // Her vuruşta donup kalıyordu, hiç saldıramıyordu: saldırırken ve art arda vuruşta sendelemez
+            if (isAttacking || Time.time < nextStagger) { Vfx.Hit(transform.position + Vector3.up); return; }
+            nextStagger = Time.time + 1.8f;
             StopAllCoroutines();
             AudioManager.PlayEnemy(beeModel != null && beeModel.activeSelf ? sanchoSoundId : donSoundId, EnemySoundEvent.Hurt, transform.position);
             StartCoroutine(DamageRoutine());

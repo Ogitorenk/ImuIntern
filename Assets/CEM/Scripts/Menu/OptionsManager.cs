@@ -32,7 +32,7 @@ public class OptionsManager : MonoBehaviour
         fullscreenToggle.onValueChanged.AddListener(SetFullscreen);
 
         // 3. ÇÖZÜNÜRLÜK LİSTESİNİ HAZIRLA VE YÜKLE
-        resolutions = Screen.resolutions;
+        resolutions = ResolutionList.Get();
         resolutionDropdown.ClearOptions();
         List<string> options = new List<string>();
         
