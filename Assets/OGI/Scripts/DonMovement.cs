@@ -197,6 +197,8 @@ public class DonMovement : MonoBehaviour, IDamageable
 
     private CharacterController controller;
     private MoveFeel feel;
+    /// <summary>Konuşulacak biri yakındayken E tuşu ona ait.</summary>
+    public static float talkUntil;
     private float latchBuffer;
     private Vector3 spawnPosition;
     private Transform cam;
@@ -272,6 +274,8 @@ public class DonMovement : MonoBehaviour, IDamageable
 
         // === BUGFIX 1: KİLİT ŞALTERİ ===
         if (currentHealth <= 0) return;
+
+        if (isDashing && !isControlled) EndDash(); // konuşma veya sinematik başladı
 
         bool isAttacking = false;
         bool isBlocking = false;
@@ -414,7 +418,8 @@ public class DonMovement : MonoBehaviour, IDamageable
             CheckForLanceLatch();
         }
 
-        if (isControlled && Input.GetKeyDown(KeyCode.E) && !isDashing && !isDodging && isGrounded && dashCooldownTimer <= 0f && !isDrinking && !isAttacking && !isBlocking && currentHealth > 0)
+        // E hem konuşma hem omuz atma: biri konuşmaya hazırsa omuz atma
+        if (isControlled && Time.time > talkUntil && Input.GetKeyDown(KeyCode.E) && !isDashing && !isDodging && isGrounded && dashCooldownTimer <= 0f && !isDrinking && !isAttacking && !isBlocking && currentHealth > 0)
         {
             isDashing = true;
             dashTimer = dashDuration;

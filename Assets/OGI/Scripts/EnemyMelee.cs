@@ -96,6 +96,7 @@ public class EnemyMelee : MonoBehaviour, IDamageable
     void Update()
     {
         if (isDead) return;
+        EnemyDirector.Separate(agent, 1.7f);
 
         FindActivePlayer();
 

@@ -78,8 +78,6 @@ public class TwinRoom : MonoBehaviour
                 foreach (Renderer r in s.GetComponentsInChildren<Renderer>()) solid[r] = r.sharedMaterials;
             }
         }
-        // Düşmanlar adada yürüyebilsin
-        foreach (var surface in GetComponentsInChildren<Unity.AI.Navigation.NavMeshSurface>()) surface.BuildNavMesh();
         up[bridge] = bridge.position;
         bridge.position += Vector3.down * bridgeDrop;
         SetView(true);
@@ -103,7 +101,7 @@ public class TwinRoom : MonoBehaviour
     private IEnumerator Line(string text, float seconds)
     {
         if (overlay == null) yield break;
-        overlay.Say(text);
+        seconds = Mathf.Max(seconds, overlay.Say(text) + 0.4f);
         yield return new WaitForSeconds(seconds);
         if (overlay != null) overlay.Say("");
     }

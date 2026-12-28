@@ -3,6 +3,7 @@ Shader "ImuIntern/MoatWater"
 {
     Properties
     {
+        [HideInInspector] _MainTex ("Doku (kullanılmıyor)", 2D) = "white" {}
         _Shallow ("Sığ renk", Color) = (0.25,0.72,0.72,0.72)
         _Deep ("Derin renk", Color) = (0.06,0.31,0.43,0.95)
         _Foam ("Köpük", Color) = (0.85,0.97,1,1)

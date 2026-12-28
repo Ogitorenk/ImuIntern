@@ -100,6 +100,7 @@ public class DialogueManager : MonoBehaviour
             HideAllPanels();
             activeText.text = "";
             activePanel.SetActive(true);
+            Voice.Say(line.speaker, Clean(line.text));
 
             foreach (char letter in Clean(line.text).ToCharArray())
             {
@@ -107,7 +108,8 @@ public class DialogueManager : MonoBehaviour
                 yield return new WaitForSeconds(typingSpeed);
             }
 
-            yield return new WaitForSeconds(delayBetweenLines);
+            // Sözü bitmeden sıradakine geçme
+            yield return new WaitForSeconds(Mathf.Max(delayBetweenLines, Voice.Remaining + 0.2f));
         }
 
         HideAllPanels();
@@ -124,6 +126,7 @@ public class DialogueManager : MonoBehaviour
             HideAllPanels();
             activeText.text = "";
             activePanel.SetActive(true);
+            Voice.Say(line.speaker, Clean(line.text));
 
             isTyping = true;
             skipTyping = false;
@@ -146,6 +149,7 @@ public class DialogueManager : MonoBehaviour
 
             yield return new WaitUntil(() => continueToNextLine);
         }
+        Voice.Stop();
 
         HideAllPanels();
         

@@ -19534,7 +19534,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 25d515228c5e00945ba99ea45cce08e6, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -50709,7 +50709,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 4bfa6ebbbe646924eaea6d15ea17068e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -102571,7 +102571,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9031208762655722718, guid: 6d5e99f1212cda44f96e7244171aa5f9, type: 3}
       propertyPath: dialogueSequence.Array.data[2].text
-      value: Easy for you to say... Lok, see that tree next to the shack on the right?
+      value: Easy for you to say... Look, see that tree next to the shack on the
+        right?
       objectReference: {fileID: 0}
     - target: {fileID: 9031208762655722718, guid: 6d5e99f1212cda44f96e7244171aa5f9, type: 3}
       propertyPath: dialogueSequence.Array.data[3].text
@@ -129627,7 +129628,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9031208762655722718, guid: 6d5e99f1212cda44f96e7244171aa5f9, type: 3}
       propertyPath: dialogueSequence.Array.data[1].text
-      value: If you thought our onble quest would be easy, you were greatly mistaken,
+      value: If you thought our noble quest would be easy, you were greatly mistaken,
         Sancho!
       objectReference: {fileID: 0}
     - target: {fileID: 9031208762655722718, guid: 6d5e99f1212cda44f96e7244171aa5f9, type: 3}
@@ -129636,7 +129637,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9031208762655722718, guid: 6d5e99f1212cda44f96e7244171aa5f9, type: 3}
       propertyPath: dialogueSequence.Array.data[3].text
-      value: Courage, my faithful squire! We must ascent to the peak!
+      value: Courage, my faithful squire! We must ascend to the peak!
       objectReference: {fileID: 0}
     - target: {fileID: 9031208762655722718, guid: 6d5e99f1212cda44f96e7244171aa5f9, type: 3}
       propertyPath: dialogueSequence.Array.data[4].text
@@ -157773,11 +157774,11 @@ PrefabInstance:
     - target: {fileID: 9031208762655722718, guid: 6d5e99f1212cda44f96e7244171aa5f9, type: 3}
       propertyPath: dialogueSequence.Array.data[1].text
       value: These old branches look paper-thin. The moment we jump on them, they're
-        goint to break!
+        going to break!
       objectReference: {fileID: 0}
     - target: {fileID: 9031208762655722718, guid: 6d5e99f1212cda44f96e7244171aa5f9, type: 3}
       propertyPath: dialogueSequence.Array.data[2].text
-      value: Ha! A ture knight steps lightly, like a feather on the wind!
+      value: Ha! A true knight steps lightly, like a feather on the wind!
       objectReference: {fileID: 0}
     - target: {fileID: 9031208762655722718, guid: 6d5e99f1212cda44f96e7244171aa5f9, type: 3}
       propertyPath: dialogueSequence.Array.data[3].text
@@ -194296,7 +194297,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 4bfa6ebbbe646924eaea6d15ea17068e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -205249,7 +205250,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: 4bfa6ebbbe646924eaea6d15ea17068e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -326460,6 +326461,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: DonMovingPlatform
       objectReference: {fileID: 0}
+    - target: {fileID: 8126507776122091983, guid: 713671e3510773e4bb52cfd1480d6e2b, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: 2100000, guid: 4bfa6ebbbe646924eaea6d15ea17068e, type: 2}
     - target: {fileID: 8343276253931252737, guid: 713671e3510773e4bb52cfd1480d6e2b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

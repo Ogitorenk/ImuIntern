@@ -80,6 +80,7 @@ public class EnemySlimeMouse : MonoBehaviour, IDamageable
     void Update()
     {
         if (isDead) return;
+        EnemyDirector.Separate(agent, 1.6f);
 
         // Karakter değişti mi, kim aktif kontrol et ve görselliği güncelle
         FindActivePlayer();

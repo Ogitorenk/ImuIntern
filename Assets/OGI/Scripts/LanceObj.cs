@@ -34,6 +34,21 @@ public class LanceObj : MonoBehaviour
         return any ? hit.point : ray.GetPoint(300f);
     }
 
+    /// <summary>Tablo duvara gömülü olduğu için mızrak bazen önce arkadaki duvara değiyor; yakındaki tabloyu bulur.</summary>
+    private static Collider LatchNear(Collider touched, Vector3 point)
+    {
+        if (touched != null && IsLatchWall(touched)) return touched;
+        Collider best = null;
+        float near = 0.75f;
+        foreach (Collider c in Physics.OverlapSphere(point, near, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (!IsLatchWall(c) || (c is MeshCollider m && !m.convex)) continue;
+            float d = Vector3.Distance(c.ClosestPoint(point), point);
+            if (d < near) { near = d; best = c; }
+        }
+        return best;
+    }
+
     private static bool IsLatchWall(Collider c) => c.CompareTag("Wall") || (c.transform.parent != null && c.transform.parent.CompareTag("Wall"));
 
     /// <summary>Verilen noktanın mızrak sapına uzaklığı.</summary>
@@ -60,8 +75,11 @@ public class LanceObj : MonoBehaviour
         Vector3 next = rb.position + rb.velocity * Time.fixedDeltaTime, way = next - lastPos;
         int mask = ~LayerMask.GetMask("Player_Don", "Player_Sancho", "Ignore Raycast", "DeathZoneLayer", "AudioZone");
         if (way.sqrMagnitude > 0.0001f && Physics.Raycast(lastPos, way.normalized, out RaycastHit hit, way.magnitude, mask, QueryTriggerInteraction.Ignore)
-            && hit.rigidbody != rb && IsLatchWall(hit.collider))
-            Stick(hit.collider.transform, hit.point, hit.normal);
+            && hit.rigidbody != rb)
+        {
+            Collider wall = LatchNear(hit.collider, hit.point);
+            if (wall != null) Stick(wall.transform, wall.ClosestPoint(hit.point), hit.normal);
+        }
         lastPos = rb.position;
     }
 
@@ -162,8 +180,8 @@ public class LanceObj : MonoBehaviour
         // --- SENİN ORİJİNAL DUVARA SAPLANMA MANTIĞIN ---
         // ========================================================
         ContactPoint contact = collision.GetContact(0);
-        Collider wall = collision.collider;
-        if (!IsLatchWall(wall) || Mathf.Abs(contact.normal.y) > 0.8f)
+        Collider wall = LatchNear(collision.collider, contact.point);
+        if (wall == null || Mathf.Abs(contact.normal.y) > 0.8f)
         {
             CancelStick();
             return;

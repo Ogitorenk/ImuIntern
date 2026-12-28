@@ -31,6 +31,7 @@ public class RightSectionNPC : MonoBehaviour
 
     private void Update()
     {
+        if (isPlayerInRange) DonMovement.talkUntil = Time.time + 0.15f;
         // Oyuncu alandaysa, etkileşim tuşuna (E) basarsa ve şu an aktif bir diyalog yoksa
         if (isPlayerInRange && Input.GetKeyDown(KeyCode.E) && !isDialogueRunning)
         {

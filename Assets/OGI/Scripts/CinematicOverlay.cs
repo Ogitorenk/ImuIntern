@@ -73,7 +73,12 @@ public class CinematicOverlay : MonoBehaviour
     }
 
     public void ShowBars(bool on) => targetBars = on ? 0.13f : 0f;
-    public void Say(string text) => subtitle.text = text;
+    /// <returns>Seslendirme süresi</returns>
+    public float Say(string text)
+    {
+        subtitle.text = text;
+        return Voice.Subtitle(text);
+    }
 
     public void ShowTitle(string text, string small)
     {

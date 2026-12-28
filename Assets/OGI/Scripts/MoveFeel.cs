@@ -62,7 +62,7 @@ public class MoveFeel
         if (cc.enabled && verticalSpeed <= 0.5f && Time.time >= noSnapUntil)
         {
             float r = Radius * 0.85f;
-            g = Physics.SphereCast(Foot + Vector3.up * (r + 0.15f), r, Vector3.down, out RaycastHit hit, 0.32f, mask, QueryTriggerInteraction.Ignore) && hit.normal.y > 0.55f;
+            g = Physics.SphereCast(Foot + Vector3.up * (r + 0.15f), r, Vector3.down, out RaycastHit hit, Grounded ? 0.75f : 0.32f, mask, QueryTriggerInteraction.Ignore) && hit.normal.y > 0.55f;
             // Düşmanın kafasında durulmaz, kenara kaydır
             Collider under = g ? hit.collider : null;
             if (under == null && cc.isGrounded && Physics.Raycast(Foot + Vector3.up * 0.3f, Vector3.down, out RaycastHit below, 0.9f, mask, QueryTriggerInteraction.Ignore)) under = below.collider;

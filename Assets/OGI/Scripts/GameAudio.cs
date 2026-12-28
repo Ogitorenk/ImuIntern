@@ -113,6 +113,8 @@ public class GameAudio : MonoBehaviour
         Destroy(go, clip.length / s.pitch + 0.1f);
     }
 
+    public static UnityEngine.Audio.AudioMixerGroup SfxGroup => instance != null ? instance.sfxGroup : null;
+
     public static void PlayUI(string id, float volume = 0.5f)
     {
         AudioClip clip = instance != null ? instance.Find(id) : null;
