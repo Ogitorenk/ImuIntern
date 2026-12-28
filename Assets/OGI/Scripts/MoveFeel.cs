@@ -8,22 +8,25 @@ using UnityEngine;
 public class MoveFeel
 {
     // Zıplama ve düşüş
-    public const float Gravity = -23f, FallMultiplier = 1.55f, ApexSpeed = 2.2f, ApexGravity = 0.6f, Terminal = -26f;
-    private const float Coyote = 0.13f, JumpBuffer = 0.14f;
+    public const float Gravity = -24f, FallMultiplier = 2.1f, Terminal = -32f, FlingGravity = -19.62f;
+    private const float Coyote = 0.15f, JumpBuffer = 0.2f;
+    // Çıkılabilen basamak (m). CharacterController.stepOffset karakterin ölçeğiyle çarpılmaz, dünya ölçüsüdür.
+    private const float Step = 0.5f, AirStep = 0.3f;
     // Yatay hız değişimi (m/s²)
-    private const float GroundAccel = 70f, GroundBrake = 85f, AirAccel = 26f, AirBrake = 9f;
+    private const float GroundAccel = 70f, GroundBrake = 85f, AirAccel = 60f, AirBrake = 45f; // havada da tam kontrol: bloğun üstünde durabilsin
 
     private readonly CharacterController cc;
     private readonly Transform t, model;
     private readonly int mask;
-    private readonly float step;
     private readonly Vector3 modelScale;
 
     private Vector3 planar, wish, slide, headPush;
-    private float lastGround = -9f, jumpPressed = -9f, noSnapUntil, squash, fallSpeed;
+    private float lastGround = -9f, jumpPressed = -9f, noSnapUntil, squash, resting;
     private bool sprintAir;
 
     public bool Grounded { get; private set; }
+    /// <summary>Mantar veya mızraktan fırladı: yere değene kadar eski uzun uçuş, bölüm mesafeleri ona göre.</summary>
+    public bool Flung { get; private set; }
 
     public MoveFeel(CharacterController controller, Transform visual, string otherWorld)
     {
@@ -32,12 +35,10 @@ public class MoveFeel
         model = visual;
         if (model != null) modelScale = model.localScale;
         mask = ~LayerMask.GetMask("Player_Don", "Player_Sancho", "Ignore Raycast", "DeathZoneLayer", "AudioZone", otherWorld);
-        float s = t.lossyScale.y;
-        step = 0.45f / s;
         cc.radius = 0.42f / Mathf.Max(t.lossyScale.x, t.lossyScale.z);
         cc.slopeLimit = 52f;
         cc.minMoveDistance = 0f;
-        cc.stepOffset = Mathf.Min(step, cc.height * 0.9f);
+        cc.stepOffset = Step;
     }
 
     public LayerMask Mask => mask;
@@ -52,13 +53,13 @@ public class MoveFeel
     /// <summary>Havada sprint hızı kesilmesin.</summary>
     public bool KeepSprint(bool sprinting)
     {
-        if (Grounded) sprintAir = sprinting;
+        if (Grounded || Flung) sprintAir = sprinting;
         return Grounded ? sprinting : sprintAir;
     }
 
     public bool CheckGround(float verticalSpeed)
     {
-        bool g = false;
+        bool g = perched = false;
         if (cc.enabled && verticalSpeed <= 0.5f && Time.time >= noSnapUntil)
         {
             float r = Radius * 0.85f;
@@ -76,8 +77,11 @@ public class MoveFeel
             if (!g && cc.isGrounded) g = Physics.Raycast(Foot + Vector3.up * 0.3f, Vector3.down, out hit, 0.75f, mask, QueryTriggerInteraction.Ignore) || slide.sqrMagnitude < 0.01f;
             // Merdivenden inerken küre basamağın kenarına değer; ayağın altındaki basamağa bak
             if (!g && Grounded) g = StepBelow(out _);
+            // Düşmesi gerekirken düşmüyorsa bir şeyin üstündedir: havada asılı kalıp zıplayamama olmasın
+            perched = !g && resting > 0.06f;
+            if (perched) g = true;
         }
-        if (g) lastGround = Time.time;
+        if (g) { lastGround = Time.time; Flung = false; }
         Grounded = g;
         return g;
     }
@@ -93,10 +97,13 @@ public class MoveFeel
     public void Jumped()
     {
         jumpPressed = lastGround = -9f;
+        Flung = false;
         noSnapUntil = Time.time + 0.12f;
         Grounded = false;
         squash = -0.12f;
     }
+
+    public float Fling(float height) { Jumped(); Flung = true; return Mathf.Sqrt(2f * height * -FlingGravity); }
 
     public static float JumpSpeed(float height) => Mathf.Sqrt(2f * height * -Gravity);
 
@@ -113,29 +120,21 @@ public class MoveFeel
 
         if (!Grounded)
         {
-            float g = Gravity;
-            if (Mathf.Abs(velocity.y) < ApexSpeed) g *= ApexGravity;      // tepede kısa süzülme
-            else if (velocity.y < 0f) g *= FallMultiplier;
+            float g = Flung ? FlingGravity : Gravity;
+            if (velocity.y < 0f) g *= Flung ? 1.6f : FallMultiplier; // hızlı çık, daha hızlı in
             velocity.y = Mathf.Max(velocity.y + g * dt, Terminal);
-            fallSpeed = velocity.y;
         }
 
-        cc.stepOffset = Grounded ? Mathf.Min(step, cc.height * 0.9f) : 0.01f; // havadayken basamağa takılmasın
+        cc.stepOffset = Grounded ? Step : velocity.y < 0f ? AirStep : 0.01f; // düşerken kenarı kıl payı yakalasın, çıkarken takılmasın
         Vector3 start = t.position;
         slide = Vector3.zero;
         CollisionFlags flags = cc.Move((planar + headPush + velocity) * dt);
         headPush = Vector3.zero;
+        resting = velocity.y < -0.5f && t.position.y - start.y > velocity.y * dt * 0.2f ? resting + dt : 0f;
         if ((flags & CollisionFlags.Above) != 0 && velocity.y > 0f) velocity.y = 0f;
 
-        // Duvara sürtünürken hızı biriktirme
-        if ((flags & CollisionFlags.Sides) != 0)
-        {
-            Vector3 real = (t.position - start) / dt;
-            real.y = 0f;
-            if (real.magnitude < planar.magnitude) planar = Vector3.MoveTowards(planar, real, 60f * dt);
-        }
         // Çıkıntının ucunda asılı kalma: kenardan it
-        if (!Grounded && slide.sqrMagnitude > 0.01f && velocity.y < 0f) cc.Move(slide * (3.5f * dt));
+        if ((!Grounded || perched) && slide.sqrMagnitude > 0.01f && velocity.y < 0f) cc.Move(slide * (3.5f * dt));
 
         // Merdiven ve rampadan inerken yere yapış
         if (Grounded && Time.time >= noSnapUntil && !cc.isGrounded)
@@ -146,6 +145,7 @@ public class MoveFeel
             else if (StepBelow(out float drop))
                 cc.Move(Vector3.down * Mathf.Min(drop, 6f * dt)); // kenardan yumuşak in
         }
+        Unstick(moving, start, dt);
     }
 
     private bool StepBelow(out float drop)
@@ -153,6 +153,36 @@ public class MoveFeel
         bool found = Physics.Raycast(Foot + Vector3.up * 0.3f, Vector3.down, out RaycastHit hit, 0.95f, mask, QueryTriggerInteraction.Ignore) && hit.normal.y > 0.55f;
         drop = found ? Mathf.Max(0f, hit.distance - 0.3f) : 0f;
         return found;
+    }
+
+    // Düşman itmesi veya kapanan kapı karakteri duvarın içine gömerse son sağlam yerine döner
+    private readonly Vector3[] safe = new Vector3[4];
+    private int safeCount;
+    private float safeTimer, stuck;
+    private bool perched; // altında zemin yok ama düşmüyor: bir şeylerin arasında sıkışmış
+
+    private void Unstick(bool moving, Vector3 start, float dt)
+    {
+        float moved = (t.position - start).magnitude;
+        stuck = moving && moved < 0.5f * dt ? stuck + dt : 0f;
+        if (Grounded && !perched && moved > 1f * dt && (safeTimer += dt) > 0.4f)
+        {
+            safeTimer = 0f;
+            if (!Buried()) safe[safeCount++ % safe.Length] = t.position;
+        }
+        if (stuck < 1f) return;
+        stuck = 0f;
+        if (safeCount < safe.Length || !(perched || Buried())) return;
+        cc.enabled = false;
+        t.position = safe[safeCount % safe.Length]; // en eskisi
+        cc.enabled = true;
+        Stop();
+    }
+
+    private bool Buried()
+    {
+        float r = Radius * 0.6f, h = cc.height * t.lossyScale.y;
+        return Physics.CheckCapsule(Foot + Vector3.up * (r + 0.3f), Foot + Vector3.up * (h - r - 0.1f), r, mask, QueryTriggerInteraction.Ignore);
     }
 
     public void OnHit(ControllerColliderHit hit)

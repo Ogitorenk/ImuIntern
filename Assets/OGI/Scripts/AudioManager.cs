@@ -225,7 +225,54 @@ public class AudioManager : MonoBehaviour
 
         float finalVolume = (volume < 0f) ? GetVolumeForClip(clip) : volume;
 
-        PlaySoundWithGroup(clip, position, finalVolume);
+        AudioClip grunt = GruntFor(clip);
+        if (grunt == null) PlaySoundWithGroup(clip, position, finalVolume);
+        else
+        {
+            // Kalkan ve iksirin kendi sesi kalir, konusma ustune biner
+            bool keep = clip == shieldBlockSound || clip == drinkPotionSound;
+            if (keep) PlaySoundWithGroup(clip, position, finalVolume);
+            PlaySoundWithGroup(grunt, position, finalVolume * 0.65f, Random.Range(0.96f, 1.05f));
+        }
+    }
+
+    // === DON VE SANCHO'NUN KENDI SESLERI (Resources/Grunt: don_melee1, sancho_jump2...) ===
+    private static readonly Dictionary<string, AudioClip[]> grunts = new Dictionary<string, AudioClip[]>();
+    private static readonly Dictionary<string, int> lastGrunt = new Dictionary<string, int>();
+
+    private AudioClip GruntFor(AudioClip clip)
+    {
+        bool don = DualRealityManager.Instance == null || DualRealityManager.Instance.isDonActive;
+        if (clip == donJumpSound && clip == sanchoJumpSound) return Grunt(don ? "don_jump" : "sancho_jump");
+        if (clip == donJumpSound) return Grunt("don_jump");
+        if (clip == sanchoJumpSound) return Grunt("sancho_jump");
+        if (clip == donMeleeSound) return Grunt("don_melee");
+        if (clip == sanchoMeleeSound) return Grunt("sancho_melee");
+        if (clip == donDamageSound) return Grunt("don_hurt");
+        if (clip == sanchoDamageSound) return Grunt("sancho_hurt");
+        if (clip == donDeathSound) return Grunt("don_death");
+        if (clip == sanchoDeathSound) return Grunt("sancho_death");
+        if (clip == lanceThrowSound) return Grunt("don_throw");
+        if (clip == shieldBlockSound) return Grunt("don_block");
+        if (clip == dodgeSound) return Grunt(don ? "don_dodge" : "sancho_dodge");
+        if (clip == drinkPotionSound) return Grunt(don ? "don_drink" : "sancho_drink");
+        return null;
+    }
+
+    /// <summary>Rasgele bir nida; ayni ses ust uste gelmez.</summary>
+    public static AudioClip Grunt(string id)
+    {
+        if (!grunts.TryGetValue(id, out AudioClip[] list))
+        {
+            var found = new List<AudioClip>();
+            for (AudioClip c; (c = Resources.Load<AudioClip>("Grunt/" + id + (found.Count + 1))) != null;) found.Add(c);
+            grunts[id] = list = found.ToArray();
+        }
+        if (list.Length == 0) return null;
+        lastGrunt.TryGetValue(id, out int last);
+        int pick = list.Length > 1 ? (last + Random.Range(1, list.Length)) % list.Length : 0;
+        lastGrunt[id] = pick;
+        return list[pick];
     }
 
     // === MÝXER DESTEKLÝ DÝNAMÝK SES ÇALICI (ÇIKISI SFX KANALINA YÖNLENDÝRÝR) ===

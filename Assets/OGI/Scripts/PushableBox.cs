@@ -45,6 +45,7 @@ public class PushableBox : MonoBehaviour
 
     // === KUTU İTME SESİ İÇİN ÖZEL SES CİHAZI ===
     private AudioSource boxAudioSource;
+    private static AudioClip scrape;
 
     void Awake()
     {
@@ -154,6 +155,7 @@ public class PushableBox : MonoBehaviour
 
             moveDir.y = yVel;
             playerCC.Move(moveDir * Time.deltaTime);
+            SitOnFloor(); // Sancho basamaktan veya korkuluktan inerken kutuyu zemine gömüyordu
 
             // ========================================================
             // --- GÜNCELLENDİ: 3-4 SANİYEDE BİR RİTMİK ÇALAN SES SİSTEMİ ---
@@ -165,13 +167,12 @@ public class PushableBox : MonoBehaviour
                 // Zamanlayıcı dolduysa veya henüz ilk harekete başladıysak sesi çal kanka!
                 if (soundTimer <= 0f)
                 {
-                    if (boxAudioSource.clip != AudioManager.Instance.boxPushSound)
-                    {
-                        boxAudioSource.clip = AudioManager.Instance.boxPushSound;
-                    }
-
-                    boxAudioSource.volume = AudioManager.Instance.boxPushVolume;
+                    if (scrape == null) scrape = Resources.Load<AudioClip>("Grunt/box_scrape");
+                    boxAudioSource.clip = scrape != null ? scrape : AudioManager.Instance.boxPushSound;
+                    boxAudioSource.volume = AudioManager.Instance.boxPushVolume * 0.7f;
                     boxAudioSource.Play();
+                    AudioClip strain = AudioManager.Grunt("sancho_push"); // Sancho ıkınır
+                    if (strain != null) boxAudioSource.PlayOneShot(strain, 1.3f);
 
                     // Zamanlayıcıyı 3.5 saniyeye kuruyoruz kanka
                     soundTimer = soundRepeatInterval;
@@ -296,7 +297,7 @@ public class PushableBox : MonoBehaviour
 
         if (rb != null && !isGrabbed)
         {
-            rb.isKinematic = isDon;
+            rb.isKinematic = isDon || isGrabbed || settled;
 
             if (!isDon)
             {
@@ -350,6 +351,21 @@ public class PushableBox : MonoBehaviour
         }
     }
 
+    /// <summary>Altında sabit zemin varsa kutuyu tam üstüne koyar. Boşlukta veya hareketli platformda false.</summary>
+    private bool settled;
+    private bool SitOnFloor()
+    {
+        Physics.SyncTransforms();
+        Bounds b = GetComponent<Collider>().bounds;
+        float floor = float.MinValue;
+        Collider under = null;
+        foreach (RaycastHit hit in Physics.RaycastAll(b.center, Vector3.down, b.extents.y + 0.6f, ~LayerMask.GetMask("Player_Don", "Player_Sancho"), QueryTriggerInteraction.Ignore))
+            if (!hit.collider.transform.IsChildOf(transform) && hit.point.y > floor) { floor = hit.point.y; under = hit.collider; }
+        if (under == null) return false;
+        transform.position += Vector3.up * (floor + 0.02f - b.min.y);
+        return under.attachedRigidbody == null && under.GetComponentInParent<MovingIllusionPlatform>() == null;
+    }
+
     private void ReleaseBox()
     {
         if (!isGrabbed) return;
@@ -367,7 +383,7 @@ public class PushableBox : MonoBehaviour
         if (playerAnimator != null) playerAnimator.SetBool("isHoldingBox", false);
 
         transform.SetParent(null);
-        rb.isKinematic = false;
+        rb.isKinematic = settled = SitOnFloor(); // sabit zeminde fiziğe bırakma: ince zeminin içinden düşüyordu
 
         if (playerMovementScript != null) playerMovementScript.enabled = true;
 
@@ -446,6 +462,7 @@ public class PushableBox : MonoBehaviour
             boxAudioSource.Stop();
         }
 
+        settled = false;
         transform.position = initialPosition;
         transform.rotation = initialRotation;
 

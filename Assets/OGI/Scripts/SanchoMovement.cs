@@ -165,6 +165,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
         // Adım olayını iletir; bazı sahnelerde eksikti ve ayak sesi hiç çalmıyordu
         if (animator != null && animator.GetComponent<CharacterAudioBridge>() == null) animator.gameObject.AddComponent<CharacterAudioBridge>();
 
+        jumpHeight = Mathf.Max(jumpHeight, 2.5f); // atlayışlar kıl payı olmasın
         feel = new MoveFeel(controller, animator != null ? animator.transform : null, "World_Don");
         groundMask = feel.Mask;
         MoveFeel.TuneCamera(normalCamera, transform);
@@ -485,7 +486,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
         }
         else
         {
-            if (isGrounded && velocity.y <= 0f)
+            if (isGrounded && velocity.y <= 0.5f) // tepe noktasında inince de zıplama hakkı dönsün (CheckGround ile aynı sınır)
             {
                 velocity = new Vector3(0f, -2f, 0f); // merdivene yapışmayı MoveFeel yapıyor
                 jumpCount = 0;
@@ -638,8 +639,12 @@ public class SanchoMovement : MonoBehaviour, IDamageable
             }
         }
 
-        if (feel.WantsJump(isControlled && Input.GetButtonDown("Jump")) && isControlled && jumpCount < maxJumps && !isZiplining && !isHoldingBox && !isDrinking && !isRepairing && !isCrouchToggled && !isDodging && !isAttacking && !isAiming)
+        bool wantsJump = isControlled && feel.WantsJump(Input.GetButtonDown("Jump")) && jumpCount < maxJumps && !isDodging && !isZiplining && !isDrinking && currentHealth > 0;
+        // Zıplama; saldırıyı keser, eğilmeden kaldırır. Tuşa basınca tepki gelsin.
+        if (wantsJump && isCrouchToggled) isCrouchToggled = CeilingAbove();
+        if (wantsJump && !isCrouchToggled && !isHoldingBox && !isRepairing)
         {
+            if (isAttacking) { sanchoCombat.isAttacking = false; if (animator != null) animator.SetBool("isAttacking", false); }
             velocity = new Vector3(0f, MoveFeel.JumpSpeed(jumpHeight), 0f);
             jumpCount++;
             feel.Jumped();
@@ -650,7 +655,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
             if (animator != null) animator.SetTrigger("Jump");
         }
 
-        if (isControlled && Input.GetButtonUp("Jump") && velocity.y > 0f && !isZiplining)
+        if (isControlled && Input.GetButtonUp("Jump") && velocity.y > 0f && !feel.Flung && !isZiplining)
         {
             velocity.y *= jumpCutMultiplier;
         }
@@ -703,6 +708,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
 
     void OnEnable()
     {
+        if (feel != null && currentHealth <= 0f) StartCoroutine(SanchoRespawnRoutine()); // ölürken kapanan karakter doğmadan kalmasın
         turnSmoothVelocity = 0f;
         if (Camera.main != null) referenceYaw = Camera.main.transform.eulerAngles.y;
 
@@ -725,11 +731,12 @@ public class SanchoMovement : MonoBehaviour, IDamageable
         }
     }
 
+    private bool CeilingAbove() => Physics.SphereCast(transform.position, 0.3f, Vector3.up, out _, 0.9f, feel.Mask, QueryTriggerInteraction.Ignore);
+
     public void ExternalJump(float bounceHeight)
     {
-        velocity.y = MoveFeel.JumpSpeed(bounceHeight);
+        velocity.y = feel.Fling(bounceHeight);
         jumpCount = 1;
-        if (feel != null) feel.Jumped();
 
         // --- SES ENTEGRASYONU (SANCHO ZIPLAMA SESİNE BAĞLANDI) ---
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySound(AudioManager.Instance.sanchoJumpSound, transform.position);
@@ -741,7 +748,8 @@ public class SanchoMovement : MonoBehaviour, IDamageable
     {
         if (currentHealth <= 0) return;
 
-        if (iFrames > 0) return;
+        bool fatal = damageAmount >= 9000f; // boşluk: hasar sonrası dokunulmazlık veya kalkan kurtarmaz, yoksa haritanın altına düşüp kalıyor
+        if (iFrames > 0 && !fatal) return;
 
         currentHealth -= damageAmount;
 

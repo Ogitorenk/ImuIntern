@@ -52,10 +52,15 @@ public class CheckpointManager : MonoBehaviour
         if (scene.name == "MainMenu" || editorTestModu) return;
 
         activeCheckpointScript = null;
+        placing = true;
 
         LoadDataFromDisk();
         ApplyDataToSceneObjects();
     }
+
+    // Oyuncu kayıtlı yerine konana kadar sahne başındaki bayrak kaydı ezmesin
+    private bool placing;
+    public bool Placing => placing;
 
     public void ApplyDataToSceneObjects()
     {
@@ -72,8 +77,8 @@ public class CheckpointManager : MonoBehaviour
 
         string currentSceneName = SceneManager.GetActiveScene().name;
 
-        DonMovement don = FindObjectOfType<DonMovement>(true);
-        SanchoMovement sancho = FindObjectOfType<SanchoMovement>(true);
+        DonMovement don = DualRealityManager.Don;
+        SanchoMovement sancho = DualRealityManager.Sancho;
 
         // -------------------------------------------------------------
         // 1. ÖNCELİK: KAPIDAN GELDİK VE ÖZEL KOORDİNAT İSTENDİ
@@ -141,6 +146,9 @@ public class CheckpointManager : MonoBehaviour
         }
 
         UpdateAllUI();
+
+        yield return new WaitForFixedUpdate();
+        placing = false;
     }
 
     private void TeleportObject(GameObject obj, Vector3 targetPos)
@@ -173,7 +181,7 @@ public class CheckpointManager : MonoBehaviour
 
     public void UpdateCheckpoint(Vector3 newPos, Checkpoint newCheckpointScript)
     {
-        if (progressData == null || donData == null || sanchoData == null) return;
+        if (placing || progressData == null || donData == null || sanchoData == null) return;
 
         if (activeCheckpointScript != null && activeCheckpointScript != newCheckpointScript)
         {
@@ -185,7 +193,7 @@ public class CheckpointManager : MonoBehaviour
         progressData.lastCheckpointPosition = newPos;
         progressData.lastSavedSceneName = SceneManager.GetActiveScene().name;
 
-        DonMovement don = FindObjectOfType<DonMovement>(true);
+        DonMovement don = DualRealityManager.Don;
         if (don != null)
         {
             if (don.currentHealth > 0f) donData.currentHealth = don.currentHealth;
@@ -193,7 +201,7 @@ public class CheckpointManager : MonoBehaviour
             donData.slowPotionCount = don.slowPotionCount;
         }
 
-        SanchoMovement sancho = FindObjectOfType<SanchoMovement>(true);
+        SanchoMovement sancho = DualRealityManager.Sancho;
         if (sancho != null)
         {
             if (sancho.currentHealth > 0f) sanchoData.currentHealth = sancho.currentHealth; // Start çalışmadıysa 0 gelir

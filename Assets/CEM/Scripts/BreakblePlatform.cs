@@ -16,6 +16,7 @@ public class BreakablePlatform : MonoBehaviour
     public GameObject ghostModel;
     public ParticleSystem breakEffect;
 
+    private readonly System.Collections.Generic.List<GameObject> cracks = new System.Collections.Generic.List<GameObject>();
     private bool isBroken = false;
     private bool isBreaking = false; 
     private float currentBreakTimer = 0f;
@@ -24,6 +25,14 @@ public class BreakablePlatform : MonoBehaviour
 
     void Start()
     {
+        breakTime = Mathf.Max(breakTime, 1.4f); // inince ziplamaya vakit kalsin (bazilari 0.5 sn idi)
+        // Çatlak süsleri çarpışmasın (karakter aralarına sıkışıyordu), dal kırılınca da havada kalmasın
+        foreach (Transform t in GetComponentsInChildren<Transform>(true))
+            if (t.name.StartsWith("Crack"))
+            {
+                cracks.Add(t.gameObject);
+                foreach (Collider c in t.GetComponents<Collider>()) c.enabled = false;
+            }
         if (DualRealityManager.Instance != null)
         {
             UpdatePerception(DualRealityManager.Instance.isDonActive);
@@ -37,7 +46,7 @@ public class BreakablePlatform : MonoBehaviour
             if (respawnAfterBreak)
             {
                 currentRespawnTimer += Time.deltaTime;
-                if (currentRespawnTimer >= respawnTime)
+                if (currentRespawnTimer >= respawnTime && !PlayerInside())
                 {
                     ResetPlatform();
                 }
@@ -54,6 +63,15 @@ public class BreakablePlatform : MonoBehaviour
                 BreakPlatform();
             }
         }
+    }
+
+    // Oyuncunun ustunde yeniden dogup icine hapsetmesin
+    private bool PlayerInside()
+    {
+        Collider c = GetComponent<Collider>();
+        if (c == null) return false;
+        Bounds b = c.bounds;
+        return Physics.CheckBox(b.center + Vector3.down * 0.5f, b.extents + new Vector3(0.3f, 0.8f, 0.3f), Quaternion.identity, LayerMask.GetMask("Player_Don", "Player_Sancho"), QueryTriggerInteraction.Ignore);
     }
 
     private void OnTriggerEnter(Collider other)
@@ -118,6 +136,7 @@ public class BreakablePlatform : MonoBehaviour
         if (solidModel != null) solidModel.SetActive(false);
         if (ghostModel != null) ghostModel.SetActive(false);
 
+        foreach (GameObject c in cracks) c.SetActive(false);
         if (breakEffect != null) breakEffect.Play();
 
         currentRespawnTimer = 0f;
@@ -129,6 +148,7 @@ public class BreakablePlatform : MonoBehaviour
         isBroken = false;
         isBreaking = false; 
         currentBreakTimer = 0f;
+        foreach (GameObject c in cracks) c.SetActive(true);
         if (breakEffect != null)
         {
             breakEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);

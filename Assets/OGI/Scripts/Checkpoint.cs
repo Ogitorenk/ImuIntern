@@ -31,10 +31,16 @@ public class Checkpoint : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (!isActivated && (other.CompareTag("Player") || other.transform.root.CompareTag("Player")))
+        if (!isActivated && !(CheckpointManager.Instance != null && CheckpointManager.Instance.Placing) && (other.CompareTag("Player") || other.transform.root.CompareTag("Player")))
         {
             ActivateCheckpoint();
         }
+    }
+
+    // Bayrağın içinde doğduysa Enter gelmez
+    private void OnTriggerStay(Collider other)
+    {
+        if (!isActivated) OnTriggerEnter(other);
     }
 
     public void ActivateCheckpoint()

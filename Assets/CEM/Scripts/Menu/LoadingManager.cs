@@ -55,8 +55,12 @@ public class LoadingManager : MonoBehaviour
         }
     }
 
+    private bool loading;
+
     public void LoadScene(string sceneName)
     {
+        if (loading) return; // portalda iki tetik birden yükleyip oyuncuyu yanlış yere koyuyordu
+        loading = true;
         StartCoroutine(LoadSceneAsync(sceneName));
     }
 
@@ -92,6 +96,7 @@ public class LoadingManager : MonoBehaviour
         {
             yield return null;
         }
+        loading = false;
 
         // 6. Yeni sahne tamamen hazır! Şimdi mor ekranı yumuşakça kaldırıyoruz (Mordan şeffafa)
         yield return StartCoroutine(FadeIn());
