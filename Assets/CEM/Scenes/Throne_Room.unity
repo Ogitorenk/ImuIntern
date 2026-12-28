@@ -20975,22 +20975,6 @@ PrefabInstance:
       propertyPath: sanchoJumpVolume
       value: 0.05
       objectReference: {fileID: 0}
-    - target: {fileID: 2831847351183172421, guid: 4facb09932445044a8c254d468e19d41, type: 3}
-      propertyPath: footstepStone.Array.data[0]
-      value: 
-      objectReference: {fileID: 8300000, guid: 868ddc0e1a9d16d48a8cab42873dd5cf, type: 3}
-    - target: {fileID: 2831847351183172421, guid: 4facb09932445044a8c254d468e19d41, type: 3}
-      propertyPath: footstepStone.Array.data[1]
-      value: 
-      objectReference: {fileID: 8300000, guid: 58e9a0b8abd325d419104f948490a3df, type: 3}
-    - target: {fileID: 2831847351183172421, guid: 4facb09932445044a8c254d468e19d41, type: 3}
-      propertyPath: footstepStone.Array.data[2]
-      value: 
-      objectReference: {fileID: 8300000, guid: ae0cbe327ebfde2449db86fc7d54b8a5, type: 3}
-    - target: {fileID: 2831847351183172421, guid: 4facb09932445044a8c254d468e19d41, type: 3}
-      propertyPath: footstepStone.Array.data[3]
-      value: 
-      objectReference: {fileID: 8300000, guid: 46b34e0e15b3f06479e983506be6f234, type: 3}
     - target: {fileID: 3761650497541765512, guid: 4facb09932445044a8c254d468e19d41, type: 3}
       propertyPath: m_LocalPosition.x
       value: 44.59799
@@ -47947,6 +47931,51 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c6d3728d49f514343950e72eb489c434, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &1700000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1700000002}
+  - component: {fileID: 1700000003}
+  m_Layer: 0
+  m_Name: FinalBoss_GiantWindmill
+  m_TagString: Enemy
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1700000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1700000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 70, y: 0.05, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
+--- !u!114 &1700000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1700000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c505d6389fd38c1e19b351c6fefd8bf7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  modelPrefab: {fileID: 919132149155446097, guid: 278d7eb11df797c3000dd0f9b9783d22, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -48284,3 +48313,4 @@ SceneRoots:
   - {fileID: 791781242}
   - {fileID: 1709140072}
   - {fileID: 1205022766}
+  - {fileID: 1700000002}

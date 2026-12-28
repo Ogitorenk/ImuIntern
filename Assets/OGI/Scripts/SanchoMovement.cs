@@ -147,6 +147,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
     public GameObject crosshairUI;
 
     private CharacterController controller;
+    private Vector3 spawnPosition;
     private Transform cam;
     private Animator animator;
     [HideInInspector] public bool isZiplining = false;
@@ -157,6 +158,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
     void Start()
     {
         controller = GetComponent<CharacterController>();
+        spawnPosition = transform.position;
         cam = Camera.main.transform;
         animator = GetComponentInChildren<Animator>();
 
@@ -833,7 +835,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
 
         velocity = Vector3.zero;
 
-        Vector3 respawnPos = CheckpointManager.Instance.GetLastCheckpoint();
+        Vector3 respawnPos = CheckpointManager.Instance != null ? CheckpointManager.Instance.GetLastCheckpoint() : spawnPosition;
 
         controller.enabled = false;
         transform.position = respawnPos;
@@ -936,7 +938,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
                 HUDManager.Instance.UpdateSanchoPotions(healthPotionCount, slowPotionCount);
             }
 
-            StartCoroutine(SlowTimeRoutine());
+            (DualRealityManager.Instance != null ? (MonoBehaviour)DualRealityManager.Instance : this).StartCoroutine(SlowTimeRoutine());
             Debug.Log("⏳ Sancho Zaman İksiri İçti! Kalan İksir: " + slowPotionCount);
         }
 

@@ -72,8 +72,8 @@ public class CheckpointManager : MonoBehaviour
 
         string currentSceneName = SceneManager.GetActiveScene().name;
 
-        DonMovement don = FindObjectOfType<DonMovement>();
-        SanchoMovement sancho = FindObjectOfType<SanchoMovement>();
+        DonMovement don = FindObjectOfType<DonMovement>(true);
+        SanchoMovement sancho = FindObjectOfType<SanchoMovement>(true);
 
         // -------------------------------------------------------------
         // 1. ÖNCELİK: KAPIDAN GELDİK VE ÖZEL KOORDİNAT İSTENDİ
@@ -108,6 +108,16 @@ public class CheckpointManager : MonoBehaviour
         else
         {
             Debug.Log($"<color=yellow>🏠 [CheckpointManager] Var olan checkpoint bu sahneye ait değil. Varsayılan konuma dokunulmadı.</color>");
+        }
+
+        // Bu sahnede kayıt yoksa giriş noktası ilk checkpoint olsun.
+        // Yoksa ölünce ÖNCEKİ sahnenin koordinatına ışınlanıyordu.
+        Transform active = DualRealityManager.ActivePlayer;
+        if (active != null && progressData.lastSavedSceneName != currentSceneName)
+        {
+            progressData.lastCheckpointPosition = active.position;
+            progressData.lastSavedSceneName = currentSceneName;
+            SaveDataToDisk();
         }
 
         // --- CAN VE POT YÜKLEMESİ ---
@@ -170,18 +180,18 @@ public class CheckpointManager : MonoBehaviour
         progressData.lastCheckpointPosition = newPos;
         progressData.lastSavedSceneName = SceneManager.GetActiveScene().name;
 
-        DonMovement don = FindObjectOfType<DonMovement>();
+        DonMovement don = FindObjectOfType<DonMovement>(true);
         if (don != null)
         {
-            donData.currentHealth = don.currentHealth;
+            if (don.currentHealth > 0f) donData.currentHealth = don.currentHealth;
             donData.healthPotionCount = don.healthPotionCount;
             donData.slowPotionCount = don.slowPotionCount;
         }
 
-        SanchoMovement sancho = FindObjectOfType<SanchoMovement>();
+        SanchoMovement sancho = FindObjectOfType<SanchoMovement>(true);
         if (sancho != null)
         {
-            sanchoData.currentHealth = sancho.currentHealth;
+            if (sancho.currentHealth > 0f) sanchoData.currentHealth = sancho.currentHealth; // Start çalışmadıysa 0 gelir
             sanchoData.healthPotionCount = sancho.healthPotionCount;
             sanchoData.slowPotionCount = sancho.slowPotionCount;
         }

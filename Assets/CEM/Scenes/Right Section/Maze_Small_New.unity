@@ -353900,22 +353900,6 @@ PrefabInstance:
       propertyPath: sanchoJumpVolume
       value: 0.05
       objectReference: {fileID: 0}
-    - target: {fileID: 2831847351183172421, guid: 4facb09932445044a8c254d468e19d41, type: 3}
-      propertyPath: footstepStone.Array.data[0]
-      value: 
-      objectReference: {fileID: 8300000, guid: 868ddc0e1a9d16d48a8cab42873dd5cf, type: 3}
-    - target: {fileID: 2831847351183172421, guid: 4facb09932445044a8c254d468e19d41, type: 3}
-      propertyPath: footstepStone.Array.data[1]
-      value: 
-      objectReference: {fileID: 8300000, guid: 58e9a0b8abd325d419104f948490a3df, type: 3}
-    - target: {fileID: 2831847351183172421, guid: 4facb09932445044a8c254d468e19d41, type: 3}
-      propertyPath: footstepStone.Array.data[2]
-      value: 
-      objectReference: {fileID: 8300000, guid: ae0cbe327ebfde2449db86fc7d54b8a5, type: 3}
-    - target: {fileID: 2831847351183172421, guid: 4facb09932445044a8c254d468e19d41, type: 3}
-      propertyPath: footstepStone.Array.data[3]
-      value: 
-      objectReference: {fileID: 8300000, guid: 46b34e0e15b3f06479e983506be6f234, type: 3}
     - target: {fileID: 3761650497541765512, guid: 4facb09932445044a8c254d468e19d41, type: 3}
       propertyPath: m_LocalPosition.x
       value: 44.59799

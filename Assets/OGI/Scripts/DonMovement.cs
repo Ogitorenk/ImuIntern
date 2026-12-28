@@ -195,6 +195,7 @@ public class DonMovement : MonoBehaviour, IDamageable
     private float shiftPressTimer = 0f;
 
     private CharacterController controller;
+    private Vector3 spawnPosition;
     private Transform cam;
     private Transform camTransform; // Güvenlik amacıyla önlem
     private Animator animator;
@@ -205,6 +206,7 @@ public class DonMovement : MonoBehaviour, IDamageable
     void Start()
     {
         controller = GetComponent<CharacterController>();
+        spawnPosition = transform.position;
         cam = Camera.main.transform;
         Cursor.lockState = CursorLockMode.Locked;
 
@@ -1076,6 +1078,13 @@ public class DonMovement : MonoBehaviour, IDamageable
 
     void OnDisable()
     {
+        // Nişan alırken karakter/diyalog değişirse ağır çekim takılı kalmasın (0 = duraklatma, dokunma)
+        if (Time.timeScale > 0f)
+        {
+            Time.timeScale = isTimePotionActive ? slowTimeAmount : 1f;
+            Time.fixedDeltaTime = 0.02f * Time.timeScale;
+        }
+        if (crosshairUI != null) crosshairUI.SetActive(false);
     }
 
     public void TakeDamage(float damageAmount)
@@ -1184,7 +1193,7 @@ public class DonMovement : MonoBehaviour, IDamageable
         PushableBox.ResetAllBoxes();
         velocity = Vector3.zero;
 
-        Vector3 respawnPos = CheckpointManager.Instance.GetLastCheckpoint();
+        Vector3 respawnPos = CheckpointManager.Instance != null ? CheckpointManager.Instance.GetLastCheckpoint() : spawnPosition;
         controller.enabled = false;
         transform.position = respawnPos;
         controller.Move(Vector3.zero);
@@ -1277,7 +1286,7 @@ public class DonMovement : MonoBehaviour, IDamageable
                 HUDManager.Instance.UpdateDonQuixotePotions(healthPotionCount, slowPotionCount);
             }
 
-            StartCoroutine(SlowTimeRoutine());
+            (DualRealityManager.Instance != null ? (MonoBehaviour)DualRealityManager.Instance : this).StartCoroutine(SlowTimeRoutine());
             Debug.Log("⏳ Zaman İksiri İçildi! Kalan İksir: " + slowPotionCount);
         }
 

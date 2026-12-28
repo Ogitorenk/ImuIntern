@@ -65,6 +65,7 @@ public class DialogueManager : MonoBehaviour
     // ESKİ SİSTEM: Otomatik diyaloglar
     public void StartDialogueSequence(List<DialogueLine> dialogueSequence, float typingSpeed, float delayBetweenLines)
     {
+        if (isInteractiveDialogueActive) return;
         if (currentDialogueCoroutine != null) StopCoroutine(currentDialogueCoroutine);
 
         HideAllPanels();

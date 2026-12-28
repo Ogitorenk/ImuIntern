@@ -169,6 +169,8 @@ MonoBehaviour:
   attackDamage: 10
   attackCooldown: 3
   attackHitDelay: 0.4
+  donSoundId: Skull
+  sanchoSoundId: Bat
   dragonModel: {fileID: 6480248216237910048}
   beeModel: {fileID: 1552357168306585432}
   dragonAnimator: {fileID: 307805063919020256}

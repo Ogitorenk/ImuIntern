@@ -179,8 +179,17 @@ public class CombatAreaTrigger : MonoBehaviour
     // ==============================================================================
     // === YENİ EKLENDİ: OYUNCU ÖLDÜĞÜNDE TÜM ARENALARI SIFIRLAYAN SİHRİBBAZ FONKSİYON ===
     // ==============================================================================
+    /// <summary>Bölünen boss'un yavruları da arenaya sayılsın; yoksa duvarlar erken açılıyordu.</summary>
+    public static void RegisterChild(GameObject parent, GameObject child)
+    {
+        foreach (var arena in allArenas)
+            if (arena != null && arena.spawnedEnemies.Contains(parent)) arena.spawnedEnemies.Add(child);
+    }
+
     public static void ResetAllCombatArenas()
     {
+        CombatArenaWaveTrigger.ResetAllCombatArenas(); // dalgalı arenalar hiç sıfırlanmıyordu
+        FinalBoss.ResetFight();
         Debug.Log("<color=yellow>🔄 Oyuncu öldü, tüm aktif kapışma arenaları ve düşmanları sıfırlanıyor...</color>");
         if (HUDManager.Instance != null)
         {

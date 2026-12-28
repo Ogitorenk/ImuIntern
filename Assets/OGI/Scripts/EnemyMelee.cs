@@ -35,6 +35,7 @@ public class EnemyMelee : MonoBehaviour, IDamageable
     private float lastAttackTime = 0f;
 
     [HideInInspector] public Animator animator;
+    private EnemyRealityVisuals visuals;
 
     [Header("--- MELEE (Yakın Dövüş) Silah Ayarları ---")]
     [Tooltip("Düşmanın elinde duran fiziksel Balta GameObject'i. Başlangıçta kapalı olacak kanka.")]
@@ -55,6 +56,7 @@ public class EnemyMelee : MonoBehaviour, IDamageable
         currentHealth = maxHealth;
         animator = GetComponentInChildren<Animator>();
         agent = GetComponent<NavMeshAgent>();
+        visuals = GetComponent<EnemyRealityVisuals>();
 
         FindActivePlayer();
 
@@ -123,7 +125,7 @@ public class EnemyMelee : MonoBehaviour, IDamageable
             }
 
             if (direction != Vector3.zero)
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), 0.1f);
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), 1f - Mathf.Exp(-6f * Time.deltaTime));
 
             if (Time.time >= lastAttackTime + attackCooldown)
             {
@@ -163,16 +165,7 @@ public class EnemyMelee : MonoBehaviour, IDamageable
 
     void FindActivePlayer()
     {
-        GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
-
-        foreach (GameObject p in players)
-        {
-            if (p.activeInHierarchy)
-            {
-                player = p.transform;
-                return;
-            }
-        }
+        player = DualRealityManager.ActivePlayer;
     }
 
     private bool isPlayerAlive()
@@ -185,6 +178,7 @@ public class EnemyMelee : MonoBehaviour, IDamageable
     private IEnumerator AttackRoutine()
     {
         isAttacking = true;
+        AudioManager.PlayEnemy(SoundId, EnemySoundEvent.Attack, transform.position);
         lastAttackTime = Time.time;
 
         if (isRanged)
@@ -273,6 +267,8 @@ public class EnemyMelee : MonoBehaviour, IDamageable
         }
         else
         {
+            StopAllCoroutines(); // yarım kalan saldırı devam etmesin
+            AudioManager.PlayEnemy(SoundId, EnemySoundEvent.Hurt, transform.position);
             StartCoroutine(DamageRoutine());
         }
     }
@@ -297,9 +293,13 @@ public class EnemyMelee : MonoBehaviour, IDamageable
         }
     }
 
+    private string SoundId => visuals != null && !visuals.IsDonReality ? "Skeleton" : "Bandit";
+
     private void Die()
     {
         isDead = true;
+        StopAllCoroutines();
+        AudioManager.PlayEnemy(SoundId, EnemySoundEvent.Death, transform.position);
         agent.isStopped = true;
         agent.enabled = false;
 
