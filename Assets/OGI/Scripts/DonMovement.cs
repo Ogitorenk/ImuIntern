@@ -224,7 +224,7 @@ public class DonMovement : MonoBehaviour, IDamageable
         normalHeight = 1.15f;
         dashDuration = Mathf.Min(dashDuration, 0.45f);
         latchRadius = Mathf.Max(latchRadius, 4.5f);
-        jumpHeight = Mathf.Max(jumpHeight, 2.3f); // atlayışlar kıl payı olmasın
+        jumpHeight = Mathf.Max(jumpHeight, 2.5f); // atlayışlar kıl payı olmasın
         feel = new MoveFeel(controller, animator != null ? animator.transform : null, "World_Sancho");
         groundMask = feel.Mask;
         MoveFeel.TuneCamera(normalCamera, transform);

@@ -165,7 +165,7 @@ public class SanchoMovement : MonoBehaviour, IDamageable
         // Adım olayını iletir; bazı sahnelerde eksikti ve ayak sesi hiç çalmıyordu
         if (animator != null && animator.GetComponent<CharacterAudioBridge>() == null) animator.gameObject.AddComponent<CharacterAudioBridge>();
 
-        jumpHeight = Mathf.Max(jumpHeight, 2.3f); // atlayışlar kıl payı olmasın
+        jumpHeight = Mathf.Max(jumpHeight, 2.5f); // atlayışlar kıl payı olmasın
         feel = new MoveFeel(controller, animator != null ? animator.transform : null, "World_Don");
         groundMask = feel.Mask;
         MoveFeel.TuneCamera(normalCamera, transform);
