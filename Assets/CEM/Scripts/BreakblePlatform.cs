@@ -25,6 +25,7 @@ public class BreakablePlatform : MonoBehaviour
 
     void Start()
     {
+        breakTime = Mathf.Max(breakTime, 1.4f); // inince ziplamaya vakit kalsin (bazilari 0.5 sn idi)
         // Çatlak süsleri çarpışmasın (karakter aralarına sıkışıyordu), dal kırılınca da havada kalmasın
         foreach (Transform t in GetComponentsInChildren<Transform>(true))
             if (t.name.StartsWith("Crack"))

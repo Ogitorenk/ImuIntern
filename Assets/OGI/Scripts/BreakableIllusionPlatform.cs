@@ -20,6 +20,7 @@ public class BreakableIllusionPlatform : MonoBehaviour
 
     void Start()
     {
+        breakTime = Mathf.Max(breakTime, 1.4f); // inince ziplamaya vakit kalsin (bazilari 0.5 sn idi)
         if (DualRealityManager.Instance != null)
         {
             UpdatePerception(DualRealityManager.Instance.isDonActive);
