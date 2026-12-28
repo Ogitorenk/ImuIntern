@@ -134,7 +134,7 @@ public class MoveFeel
         if ((flags & CollisionFlags.Above) != 0 && velocity.y > 0f) velocity.y = 0f;
 
         // Çıkıntının ucunda asılı kalma: kenardan it
-        if (!Grounded && slide.sqrMagnitude > 0.01f && velocity.y < 0f) cc.Move(slide * (3.5f * dt));
+        if ((!Grounded || perched) && slide.sqrMagnitude > 0.01f && velocity.y < 0f) cc.Move(slide * (3.5f * dt));
 
         // Merdiven ve rampadan inerken yere yapış
         if (Grounded && Time.time >= noSnapUntil && !cc.isGrounded)
@@ -176,7 +176,6 @@ public class MoveFeel
         cc.enabled = false;
         t.position = safe[safeCount % safe.Length]; // en eskisi
         cc.enabled = true;
-        safeCount = 0;
         Stop();
     }
 
