@@ -33,7 +33,7 @@ public class BreakableIllusionPlatform : MonoBehaviour
             if (respawnAfterBreak)
             {
                 currentRespawnTimer += Time.deltaTime;
-                if (currentRespawnTimer >= respawnTime)
+                if (currentRespawnTimer >= respawnTime && !PlayerInside())
                 {
                     ResetPlatform();
                 }
@@ -51,6 +51,15 @@ public class BreakableIllusionPlatform : MonoBehaviour
                 BreakPlatform();
             }
         }
+    }
+
+    // Oyuncunun ustunde yeniden dogup icine hapsetmesin
+    private bool PlayerInside()
+    {
+        Collider c = GetComponent<Collider>();
+        if (c == null) return false;
+        Bounds b = c.bounds;
+        return Physics.CheckBox(b.center + Vector3.down * 0.5f, b.extents + new Vector3(0.3f, 0.8f, 0.3f), Quaternion.identity, LayerMask.GetMask("Player_Don", "Player_Sancho"), QueryTriggerInteraction.Ignore);
     }
 
     private void OnTriggerEnter(Collider other)
