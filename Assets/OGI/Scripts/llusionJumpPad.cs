@@ -12,6 +12,14 @@ public class IllusionJumpPad : MonoBehaviour
 
     void Start()
     {
+        // Tetik alanı mantarın yüzeyinde bitiyordu, bazen üstüne inince zıplatmıyordu
+        if (TryGetComponent(out BoxCollider box))
+        {
+            float up = 0.5f / Mathf.Max(0.01f, transform.lossyScale.y);
+            box.size += Vector3.up * up;
+            box.center += Vector3.up * up * 0.5f;
+        }
+
         // Başlangıçta Don Kişot'un aktif olduğunu varsayarak mantarı açıyoruz.
         // Eğer oyun Sancho ile başlıyorsa burayı false yapabilirsin.
         UpdatePerception(true);
