@@ -662,7 +662,7 @@ public class DonMovement : MonoBehaviour, IDamageable
         }
         else
         {
-            if (isGrounded && velocity.y <= 0f)
+            if (isGrounded && velocity.y <= 0.5f) // tepe noktasında inince de zıplama hakkı dönsün (CheckGround ile aynı sınır)
             {
                 velocity = new Vector3(0f, -2f, 0f); // merdivene yapışmayı MoveFeel yapıyor
                 jumpCount = 0;
