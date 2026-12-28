@@ -42,7 +42,7 @@ public class UniversalLever : MonoBehaviour
             bool sanchoHere = Time.time - sanchoTime < 0.15f && sancho != null && sancho.isActiveAndEnabled && sancho.isControlled;
             if (!sanchoHere && Time.time - donTime < 0.15f && don != null && don.isActiveAndEnabled && don.isControlled && HUDManager.Instance != null)
                 HUDManager.Instance.ShowWarning("Only Sancho can pull levers!");
-            if (sanchoHere && !isAnimating)
+            if (sanchoHere && !isAnimating && IsNearest())
             {
                 if (!isPulled)
                 {
@@ -54,6 +54,15 @@ public class UniversalLever : MonoBehaviour
                 }
             }
         }
+    }
+
+    // Yan yana iki şalterde tek F ikisini birden oynatmasın
+    private bool IsNearest()
+    {
+        float mine = (transform.position - sancho.transform.position).sqrMagnitude;
+        foreach (var other in FindObjectsOfType<UniversalLever>())
+            if (other != this && Time.time - other.sanchoTime < 0.15f && (other.transform.position - sancho.transform.position).sqrMagnitude < mine) return false;
+        return true;
     }
 
     private void Pull()
