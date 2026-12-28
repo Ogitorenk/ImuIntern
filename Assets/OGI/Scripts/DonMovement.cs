@@ -1091,6 +1091,7 @@ public class DonMovement : MonoBehaviour, IDamageable
 
     void OnEnable()
     {
+        if (feel != null && currentHealth <= 0f) StartCoroutine(DonRespawnRoutine()); // ölürken kapanan karakter doğmadan kalmasın
         turnSmoothVelocity = 0f;
         if (Camera.main != null) referenceYaw = Camera.main.transform.eulerAngles.y;
 

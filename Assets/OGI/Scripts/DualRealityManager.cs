@@ -149,8 +149,11 @@ public class DualRealityManager : MonoBehaviour
             transitionOverlay.color = finalBlack;
         }
 
-        SwitchCharacter(toDon);
-        GameAudio.PlayUI("switch_world", 0.45f);
+        if (!IsActiveCharacterDead()) // kararırken öldüyse geçme, yeniden doğma yarıda kalır
+        {
+            SwitchCharacter(toDon);
+            GameAudio.PlayUI("switch_world", 0.45f);
+        }
 
         yield return new WaitForSeconds(holdDuration);
 

@@ -31,6 +31,8 @@ public class SwingingBlade : MonoBehaviour
 
         transform.localRotation = Quaternion.Euler(startAngle, initialY, initialZ);
 
+        flingPower = Mathf.Min(flingPower, 30f); // tek vuruşta suya uçurmasın, toparlama şansı olsun
+        flingUpward = Mathf.Min(flingUpward, 9f);
         lastPosition = transform.position;
         bladeColliders = GetComponentsInChildren<Collider>();
     }
